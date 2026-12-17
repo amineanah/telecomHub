@@ -2264,6 +2264,50 @@ body.dark-mode .professional-resume .resume-primary{color:#fff}
 @media(max-width:700px){.professional-resume .resume-skills{grid-template-columns:repeat(2,minmax(0,1fr))}.professional-resume .resume-identity{align-items:flex-start;gap:14px}.professional-resume .profile-image{width:105px;height:130px}}
 @media(max-width:430px){.professional-resume .resume-identity{flex-direction:column}.professional-resume .profile-image{width:125px;height:145px}.professional-resume .resume-actions a{width:100%}}
 .professional-resume .resume-employer{margin:0 0 20px;color:var(--primary);font-size:14px;font-weight:700}.professional-resume .resume-role-date{font-size:12px!important;font-weight:600;margin-bottom:7px!important}.professional-resume .resume-step-icon{font-size:11px}body.dark-mode .professional-resume .resume-employer{color:#9dccff}
+
+        /* Keep the workspace shortcut beside the theme switch, above wrapped navigation. */
+        .header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto;
+                  grid-template-areas: "logo menu workspace theme"; gap: 16px; }
+        .header .logo { grid-area: logo; }
+        .header nav { grid-area: menu; flex-wrap: wrap; justify-content: center; gap: 12px 20px; }
+        .header nav a { white-space: nowrap; }
+        .header .theme-toggle { grid-area: theme; }
+        .workspace-link {
+            grid-area: workspace;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 10px 16px;
+            min-height: 44px;
+            border-radius: 10px;
+            background: linear-gradient(120deg, #0b63e5, #036aa5);
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 3px 9px #0858b92b;
+        }
+        .workspace-link:hover { background: #094bb8; }
+        .workspace-link:focus-visible { outline: 3px solid var(--th-accent, #0b63e5); outline-offset: 3px; }
+        @media (max-width: 1620px) {
+            .header {
+                grid-template-columns: minmax(0, 1fr) auto auto;
+                grid-template-areas: "logo workspace theme" "menu menu menu";
+                gap: 14px;
+            }
+        }
+        @media (max-width: 650px) {
+            .header {
+                grid-template-columns: minmax(0, 1fr) auto;
+                grid-template-areas: "logo theme" "workspace workspace" "menu menu";
+                gap: 12px;
+            }
+            .header nav { gap: 6px 14px; justify-content: center; }
+            .header nav a { padding-block: 5px; }
+            .header .logo { gap: 8px; }
+            .header .logo-icon { font-size: 30px; }
+            .header .logo h1 { font-size: clamp(18px, 5.3vw, 22px); }
+        }
 </style>
 <link rel="stylesheet" href="/css/theme.css?v=3">
 <script defer src="/js/theme.js?v=3"></script>
@@ -2317,6 +2361,13 @@ body.dark-mode .professional-resume .resume-primary{color:#fff}
         <a href="cv-career.html">MY SERVICES</a>
         <a href="project-manager-simulator.html">📋 PROJECT SIMULATOR</a>
     </nav>
+    <a class="workspace-link" href="smart-workspace.html" title="Tasks, spreadsheets, PDFs, field calculations and reports">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        Smart Workspace
+    </a>
     <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">🌙</button>
 </header>
 
@@ -2967,6 +3018,7 @@ body.dark-mode .professional-resume .resume-primary{color:#fff}
         </div>
         <div>
             <h3>Platform</h3>
+            <a href="smart-workspace.html">Smart Workspace</a><br>
             <a href="virtual-telecom-site.html.html">Virtual Site Simulator</a><br>
             <a href="#telecomInterview">Interview Practice</a>
         </div>

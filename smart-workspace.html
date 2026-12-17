@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Smart Workspace | Telecom Digital Hub</title>
+    <meta
+      name="description"
+      content="Track site tasks, compare Excel and CSV identifiers, edit PDFs, calculate distance and azimuth, and prepare field reports in your browser."
+    />
+    <link rel="canonical" href="https://www.telcomdigitalhub.com/smart-workspace.html" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="stylesheet" href="/css/theme.css?v=3" />
+    <link rel="stylesheet" href="/css/smart-workspace.css" />
+    <script defer src="/js/smart-workspace.js"></script>
+    <script defer src="/js/theme.js?v=3"></script>
+    <script defer src="/js/vendor/xlsx-0.20.3.min.js"></script>
+    <script defer src="/js/vendor/pdf-lib-1.17.1.min.js"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="side">
+        <a class="brand" href="/" aria-label="TelecomHub homepage"
+          ><svg
+            viewBox="0 0 32 32"
+            width="34"
+            height="34"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M6 3a14 14 0 0 0 0 18M26 3a14 14 0 0 1 0 18M10 7a8 8 0 0 0 0 10M22 7a8 8 0 0 1 0 10M10 29l6-16 6 16M12 25h8"
+            />
+            <circle cx="16" cy="12" r="2" fill="currentColor" /></svg
+          ><span>TELECOM<b>HUB</b></span></a
+        >
+        <nav class="nav" id="nav" aria-label="Workspace tools">
+          <a class="active" aria-current="page" data-id="home" href="#home"
+            ><svg
+              width="24"
+              height="24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z" /></svg
+            >Overview</a
+          ><a data-id="tasks" href="#tasks"
+            ><svg
+              width="24"
+              height="24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path d="M3 6l2 2 4-5 M12 6h9 M3 14l2 2 4-5 M12 14h9 M12 20h9" /></svg
+            >Tasks &amp; notes</a
+          ><a data-id="compare" href="#compare"
+            ><svg
+              width="24"
+              height="24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path d="M3 4h18v16H3z M3 9h18 M3 14h18 M9 9v11 M15 9v11" /></svg
+            >Spreadsheet compare</a
+          ><a data-id="pdf" href="#pdf"
+            ><svg
+              width="24"
+              height="24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path d="M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6 M9 16h4" /></svg
+            >PDF studio</a
+          ><a data-id="gps" href="#gps"
+            ><svg
+              width="24"
+              height="24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0z M16 8l-2.5 5.5L8 16l2.5-5.5z" /></svg
+            >Geo calculator</a
+          ><a data-id="reports" href="#reports"
+            ><svg
+              width="24"
+              height="24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path d="M7 4H4v17h16V4h-3 M8 2h8v5H8z M8 16v-3 M12 16v-6 M16 16v-4" /></svg
+            >Report builder</a
+          >
+        </nav>
+        <a class="site-home" href="/">Back to TelecomHub</a>
+      </aside>
+      <main class="main">
+        <div class="top">
+          <select id="mobileTool" aria-label="Choose workspace tool">
+            <option value="home">Workspace overview</option>
+            <option value="tasks">Tasks &amp; notes</option>
+            <option value="compare">Spreadsheet compare</option>
+            <option value="pdf">PDF studio</option>
+            <option value="gps">Geo calculator</option>
+            <option value="reports">Report builder</option>
+          </select>
+          <div class="breadcrumb">
+            <a href="/">TelecomHub</a><span aria-hidden="true">/</span><a href="#home">Smart Workspace</a>
+          </div>
+          <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark mode">
+            🌙
+          </button>
+        </div>
+        <noscript>Enable JavaScript in your browser to use the workspace tools.</noscript>
+        <section id="home" class="section active">
+          <div class="hero">
+            <div class="eyebrow">Engineering tools</div>
+            <h1 tabindex="-1">Smart Workspace</h1>
+            <p>Track site work, compare files and prepare field reports.</p>
+          </div>
+          <div class="kpis">
+            <div class="kpi"><strong id="taskCount">0</strong>Open tasks</div>
+            <div class="kpi"><strong id="doneCount">0</strong>Completed tasks</div>
+            <div class="kpi"><strong>5</strong>Tools</div>
+          </div>
+          <div class="grid" id="cards">
+            <a class="tool-card" href="#tasks" aria-label="Open Tasks &amp; notes"
+              ><span class="tileicon"
+                ><svg
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path d="M3 6l2 2 4-5 M12 6h9 M3 14l2 2 4-5 M12 14h9 M12 20h9" /></svg></span
+              ><strong>Tasks &amp; notes</strong
+              ><span class="description">Track open tasks and record site observations.</span></a
+            ><a class="tool-card" href="#compare" aria-label="Open Spreadsheet compare"
+              ><span class="tileicon"
+                ><svg
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path d="M3 4h18v16H3z M3 9h18 M3 14h18 M9 9v11 M15 9v11" /></svg></span
+              ><strong>Spreadsheet compare</strong
+              ><span class="description">Find missing IDs and duplicates in Excel or CSV files.</span></a
+            ><a class="tool-card" href="#pdf" aria-label="Open PDF studio"
+              ><span class="tileicon"
+                ><svg
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path d="M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6 M9 16h4" /></svg></span
+              ><strong>PDF studio</strong
+              ><span class="description">Merge PDFs, extract pages or add a watermark.</span></a
+            ><a class="tool-card" href="#gps" aria-label="Open Geo calculator"
+              ><span class="tileicon"
+                ><svg
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0z M16 8l-2.5 5.5L8 16l2.5-5.5z" /></svg></span
+              ><strong>Geo calculator</strong
+              ><span class="description">Calculate distance and azimuth or convert coordinates.</span></a
+            ><a class="tool-card" href="#reports" aria-label="Open Report builder"
+              ><span class="tileicon"
+                ><svg
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path d="M7 4H4v17h16V4h-3 M8 2h8v5H8z M8 16v-3 M12 16v-6 M16 16v-4" /></svg></span
+              ><strong>Report builder</strong
+              ><span class="description">Prepare a field report and save it as PDF or text.</span></a
+            >
+          </div>
+          <p class="foot">
+            Files are processed on this device. Anyone using this browser profile can see its saved tasks and notes.
+          </p>
+        </section>
+        <section id="tasks" class="section">
+          <div class="hero">
+            <div class="eyebrow">Productivity</div>
+            <h1 tabindex="-1">Tasks & notes</h1>
+            <p>
+              Tasks and notes are saved in this browser profile only. Anyone using this profile can see them.
+            </p>
+          </div>
+          <div class="panel">
+            <h2>Task board</h2>
+            <div class="fields">
+              <label
+                >Task<input
+                  id="taskText"
+                  maxlength="500"
+                  placeholder="e.g. Review site acceptance report" /></label
+              ><label
+                >Project<input id="projectText" maxlength="180" placeholder="e.g. Network rollout"
+              /></label>
+            </div>
+            <div class="actions"><button class="btn primary" onclick="addTask()">Add task</button></div>
+            <div id="taskList"></div>
+          </div>
+          <div class="panel">
+            <h2>Engineering notebook</h2>
+            <textarea
+              aria-label="Engineering notebook"
+              id="notes"
+              placeholder="Write your observations, actions and ideas..."
+            ></textarea>
+            <p class="muted" id="saveState" role="status">Notes save automatically in this browser.</p>
+          </div>
+        </section>
+        <section id="compare" class="section">
+          <div class="hero">
+            <div class="eyebrow">Data quality</div>
+            <h1 tabindex="-1">Spreadsheet compare</h1>
+            <p>
+              Compare IDs in two CSV or Excel files. The first row must contain column names. Only the first
+              sheet is used.
+            </p>
+          </div>
+          <div class="panel">
+            <div class="fields">
+              <label>Reference file A<input type="file" id="fileA" accept=".csv,.xlsx,.xls" /></label
+              ><label>Comparison file B<input type="file" id="fileB" accept=".csv,.xlsx,.xls" /></label
+              ><label
+                >Key column in A<input id="keyA" placeholder="e.g. Site ID (blank = first column)" /></label
+              ><label
+                >Key column in B<input id="keyB" placeholder="e.g. Site ID (blank = first column)"
+              /></label>
+            </div>
+            <div class="actions">
+              <button class="btn primary" id="compareButton" onclick="compareFiles()">Compare files</button
+              ><button class="btn" onclick="exportCompare()">Export CSV</button>
+            </div>
+            <div id="compareStatus" class="output" role="status">Choose two files to start.</div>
+            <div id="compareResults" class="scroll"></div>
+          </div>
+        </section>
+        <section id="pdf" class="section">
+          <div class="hero">
+            <div class="eyebrow">Document utilities</div>
+            <h1 tabindex="-1">PDF studio</h1>
+            <p>Merge, extract pages and apply a text watermark locally.</p>
+          </div>
+          <div class="panel">
+            <label
+              >PDF files (order selected)<input
+                id="pdfFiles"
+                type="file"
+                multiple
+                accept="application/pdf,.pdf" /></label
+            ><label
+              >Operation<select id="pdfOp">
+                <option value="merge">Merge selected PDFs</option>
+                <option value="extract">Extract pages from first PDF</option>
+                <option value="watermark">Watermark first PDF</option>
+              </select></label
+            ><label id="extractOptions" hidden
+              >Pages for extraction<input id="pages" placeholder="1,3-5" /></label
+            ><label id="watermarkOptions" hidden>Watermark text<input id="watermark" value="DRAFT" /></label>
+            <div class="actions">
+              <button class="btn primary" id="pdfButton" onclick="processPDF()">Process & download</button>
+            </div>
+            <div id="pdfStatus" class="output" role="status">Select one or more PDFs to start.</div>
+          </div>
+        </section>
+        <section id="gps" class="section">
+          <div class="hero">
+            <div class="eyebrow">Field engineering</div>
+            <h1 tabindex="-1">Geo calculator</h1>
+            <p>Enter two sites in decimal degrees to estimate surface distance and initial bearing.</p>
+          </div>
+          <div class="panel">
+            <div class="fields">
+              <label>Site A latitude<input id="latA" type="number" step="any" placeholder="33.5731" /></label
+              ><label
+                >Site A longitude<input id="lonA" type="number" step="any" placeholder="-7.5898" /></label
+              ><label>Site B latitude<input id="latB" type="number" step="any" placeholder="34.0209" /></label
+              ><label
+                >Site B longitude<input id="lonB" type="number" step="any" placeholder="-6.8416"
+              /></label>
+            </div>
+            <div class="actions">
+              <button class="btn primary" onclick="geo()">Calculate</button
+              ><button class="btn" onclick="sampleGeo()">Load example</button>
+            </div>
+            <div id="geoResult" class="output" role="status">Enter coordinates in decimal degrees.</div>
+          </div>
+          <div class="panel">
+            <h2>Coordinate converter</h2>
+            <label>Decimal degrees<input id="decimal" type="number" step="any" placeholder="-7.5898" /></label
+            ><label
+              >Coordinate type<select id="coordType">
+                <option value="lat">Latitude</option>
+                <option value="lon">Longitude</option>
+              </select></label
+            ><button class="btn primary" onclick="convert()">Convert to DMS</button>
+            <div id="dmsResult" class="output" role="status">Degrees, minutes, seconds.</div>
+          </div>
+        </section>
+        <section id="reports" class="section">
+          <div class="hero">
+            <div class="eyebrow">Documentation</div>
+            <h1 tabindex="-1">Report builder</h1>
+            <p>Prepare a daily update, site inspection or incident report. Print it or save it as a PDF.</p>
+          </div>
+          <div class="panel">
+            <div class="fields">
+              <label
+                >Report type<select id="reportType">
+                  <option>Daily progress report</option>
+                  <option>Site inspection report</option>
+                  <option>Technical incident report</option>
+                </select></label
+              ><label>Project / site<input id="reportProject" placeholder="Project name / site ID" /></label
+              ><label>Prepared by<input id="reportAuthor" /></label
+              ><label>Date<input id="reportDate" type="date" /></label>
+            </div>
+            <label>Summary<textarea id="reportSummary"></textarea></label
+            ><label>Findings / completed activities<textarea id="reportFindings"></textarea></label
+            ><label>Next actions / corrective measures<textarea id="reportActions"></textarea></label>
+            <div class="actions">
+              <button class="btn primary" onclick="buildReport()">Generate preview</button
+              ><button class="btn" onclick="buildReport();window.print()">Print / save PDF</button
+              ><button
+                class="btn"
+                onclick="buildReport();download(new Blob([el('reportPreview').textContent],{type:'text/plain'}),'engineering-report.txt')"
+              >
+                Download text
+              </button>
+            </div>
+          </div>
+          <div class="panel" id="printable">
+            <div class="eyebrow">TELECOM DIGITAL HUB / ENGINEERING REPORT</div>
+            <div id="reportPreview" class="output" role="status">Your report will appear here.</div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
