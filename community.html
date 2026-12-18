@@ -7,10 +7,10 @@
   <meta name="referrer" content="no-referrer">
   <title>Community | TelecomHub</title>
   <link rel="icon" href="/favicon.png">
-  <link rel="stylesheet" href="community.css">
+  <link rel="stylesheet" href="community.css?v=2">
   <script defer src="js/theme.js?v=3"></script>
   <script type="module">
-    import("./js/community.js").catch(() => {
+    import("./js/community.js?v=2").catch(() => {
       document.getElementById("gateTitle").textContent = "Community couldn’t load";
       document.getElementById("gateText").textContent = "Check your internet connection and try again.";
       const retry = document.getElementById("retry");
@@ -106,7 +106,34 @@
           <button id="membersTab" class="muted" aria-pressed="true">Members</button>
           <button id="reportsTab" class="muted" aria-pressed="false">Reports</button>
         </div>
-        <p>Pin or delete posts and remove comments directly in Discussions. Restored users can rejoin when they choose.</p>
+        <section id="memberStats" aria-label="Community membership" hidden>
+          <div class="stats-grid">
+            <div class="stats-summary">
+              <h3 class="row"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Active members</h3>
+              <div class="stats-total" role="status" aria-label="Active members" aria-atomic="true">
+                <strong id="activeCount"></strong> <span>of <b id="allTimeCount"></b> all time</span>
+              </div>
+              <small>Includes your admin account.</small>
+              <dl class="join-totals" aria-label="First-time joins">
+                <div><dt>Joined today</dt><dd id="todayCount"></dd></div>
+                <div><dt>Last 7 days</dt><dd id="weekCount"></dd></div>
+                <div><dt>Last 30 days</dt><dd id="monthCount"></dd></div>
+              </dl>
+            </div>
+            <figure class="stats-trend">
+              <figcaption class="row"><strong>Daily joins</strong><small>Last 7 days · Local time</small></figcaption>
+              <ol id="joinChart" aria-label="First-time joins by day"></ol>
+            </figure>
+          </div>
+          <div id="memberFilters" class="row" role="group" aria-label="Filter members by status">
+            <button type="button" class="muted" data-status="all" aria-pressed="true">All <span></span></button>
+            <button type="button" class="muted" data-status="active" aria-pressed="false">Active <span></span></button>
+            <button type="button" class="muted" data-status="suspended" aria-pressed="false">Suspended <span></span></button>
+            <button type="button" class="muted" data-status="left" aria-pressed="false">Left <span></span></button>
+            <button type="button" class="muted" data-status="removed" aria-pressed="false">Removed <span></span></button>
+          </div>
+        </section>
+        <p id="adminHint">Pin or delete posts and remove comments directly in Discussions. Restored users can rejoin when they choose.</p>
         <div id="adminRows"></div>
       </section>
     </div>

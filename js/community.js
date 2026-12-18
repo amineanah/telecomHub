@@ -1,4 +1,5 @@
 import {auth} from "./firebase-config.js";
+import {membershipStats} from "./community-stats.js";
 import {onAuthStateChanged, signOut} from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
 import {
   getFirestore, collection, doc, onSnapshot, getDocFromServer, setDoc, addDoc,
@@ -107,7 +108,8 @@ function openMemberArea(user, data) {
   $("name").value = "";
   $("postingAs").textContent = data.name;
   $("avatar").textContent = initials(data.name);
-  $("feedTab").click();
+  if (isAdmin() && location.hash === "#admin") $("adminTab").click();
+  else $("feedTab").click();
   topic = topics[0];
   batchSize = 15;
   $("more").hidden = true;
@@ -475,11 +477,77 @@ function showAdmin(tab) {
   selected("reportsTab",!users);
   const rows = $("adminRows");
   rows.textContent = "Loading…";
-  const data = users ? query(members,orderBy("joinedAt","desc")) : query(reports,orderBy("createdAt","desc"));
-  stopAdmin = listen(data,snapshot=>{
-    rows.replaceChildren(...snapshot.docs.map(users ? memberRow : reportRow));
-    if (snapshot.empty) rows.textContent = users ? "No members yet." : "No open reports.";
-  },()=>{rows.textContent = "Could not load administration data.";});
+  const failed = ()=>{ rows.textContent = "Could not load administration data."; };
+  if (users) {
+    stopAdmin = watchMembers(rows,failed);
+  } else {
+    stopAdmin = listen(query(reports,orderBy("createdAt","desc")),snapshot=>{
+      rows.replaceChildren(...snapshot.docs.map(reportRow));
+      if (snapshot.empty) rows.textContent = "No open reports.";
+    },failed);
+  }
+}
+
+function watchMembers(rows,failed) {
+  const stats = $("memberStats");
+  const filters = $("memberFilters");
+  let records = [], filter = "all", rollover;
+  function renderRows() {
+    for (const button of filters.children) {
+      button.setAttribute("aria-pressed",String(button.dataset.status === filter));
+    }
+    const visible = filter === "all" ? records : records.filter(r=>r.status === filter);
+    rows.replaceChildren(...visible.map(r=>memberRow(r.snap)));
+    if (!visible.length) rows.textContent = records.length ? "No members with this status." : "No members yet.";
+  }
+  function renderStats() {
+    clearTimeout(rollover);
+    const {statuses,days,today,week,month,tomorrow} = membershipStats(records);
+    $("activeCount").textContent = statuses.active.toLocaleString();
+    $("allTimeCount").textContent = statuses.all.toLocaleString();
+    $("todayCount").textContent = today.toLocaleString();
+    $("weekCount").textContent = week.toLocaleString();
+    $("monthCount").textContent = month.toLocaleString();
+    for (const button of filters.children) {
+      button.querySelector("span").textContent = statuses[button.dataset.status].toLocaleString();
+    }
+    const peak = Math.max(1,...days.map(day=>day.count));
+    $("joinChart").replaceChildren(...days.map(({date,count},i)=>{
+      const column = el("li");
+      const label = date.toLocaleDateString("en",{weekday:"short"});
+      column.title = date.toLocaleDateString(undefined,{dateStyle:"full"}) + " · " + count;
+      const bar = el("span","join-bar");
+      bar.style.height = (count / peak * 100)+"%";
+      column.append(el("b","",count.toLocaleString()),bar,el("small","",i === days.length-1 ? "Today" : label));
+      return column;
+    }));
+    stats.hidden = false;
+    rollover = setTimeout(renderStats,tomorrow.getTime()-Date.now()+100);
+  }
+  function clearStats() {
+    clearTimeout(rollover);
+    records = [];
+    stats.hidden = true;
+    filters.onclick = null;
+    $("joinChart").replaceChildren();
+    stats.querySelectorAll("[id$='Count'],button span").forEach(node=>{ node.textContent = ""; });
+  }
+  filters.onclick = event=>{
+    const button = event.target.closest("button[data-status]");
+    if (!button) return;
+    filter = button.dataset.status;
+    renderRows();
+  };
+  // The totals and the directory share the same admin-only server snapshot.
+  const unsubscribe = listen(query(members,orderBy("joinedAt","desc")),snapshot=>{
+    records = snapshot.docs.map(snap=>{
+      const {status,joinedAt} = snap.data();
+      return {snap,status,joinedAt:joinedAt.toDate()};
+    });
+    renderStats();
+    renderRows();
+  },()=>{ clearStats(); failed(); });
+  return ()=>{ unsubscribe(); clearStats(); };
 }
 function memberRow(snap) {
   const d = snap.data();

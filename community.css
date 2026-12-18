@@ -83,6 +83,32 @@ nav button {display:block; width:100%; text-align:left; margin-top:3px}
 .comment-form .line {flex-basis:100%}
 #admin button[aria-pressed=false] {color:var(--sub);background:var(--soft)}
 .admin-row {display:grid; gap:10px}
+#memberStats {font-variant-numeric:tabular-nums; margin-top:18px}
+.stats-grid {display:grid; grid-template-columns: minmax(330px, .92fr) 1.25fr; gap:16px}
+.stats-summary,.stats-trend {margin:0; padding:19px 22px; background:var(--soft); border:1px solid var(--line); border-radius:13px}
+.stats-summary {background:linear-gradient(115deg,var(--tint),var(--soft))}
+.stats-summary h3 {color:var(--accent); font-size:15px; letter-spacing:0; gap:8px}
+.stats-total {display:flex; flex-wrap:wrap; align-items:baseline; gap:0 10px; margin:5px 0 2px; color:var(--sub); font-size:14px}
+.stats-total strong {font-size:38px; letter-spacing:-.04em; line-height:1.15; color:var(--ink)}
+.stats-total b {color:var(--ink)}
+.join-totals {display:grid; grid-template-columns:repeat(3,1fr); gap:6px; border-top:1px solid var(--line); margin:14px 0 0; padding-top:11px}
+.join-totals dt {font-size:13px; color:var(--sub)}
+.join-totals dd {font-size:21px; font-weight:700; margin:0; line-height:1.3}
+.stats-trend {background:var(--surface); display:flex; flex-direction:column}
+.stats-trend figcaption {justify-content:space-between; flex-wrap:wrap; gap:3px 8px}
+#joinChart {display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); margin:32px 0 26px; padding:0; flex:1; list-style:none; min-height:82px; background:linear-gradient(var(--line) 1px, transparent 1px) top / 100% 50%; border-bottom:1px solid var(--line)}
+#joinChart li {position:relative; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:3px; min-height:0}
+#joinChart b {font-size:13px; line-height:1.3; white-space:nowrap}
+#joinChart small {position:absolute; top:calc(100% + 6px); font-size:12px}
+.join-bar {width:min(55%,34px); flex:none; border-radius:5px 5px 0 0; background:#76acfc}
+#joinChart li:last-child .join-bar {background:var(--accent)}
+#joinChart li:last-child small {color:var(--accent); font-weight:700}
+#memberFilters {gap:6px; flex-wrap:wrap; margin-top:18px}
+#memberFilters button {display:inline-flex; align-items:center; gap:8px; padding:7px 12px; font-size:13px; border-radius:18px}
+#memberFilters button[aria-pressed=true] {background:#0b5acb; color:white}
+#memberFilters button:hover {box-shadow:inset 0 0 0 1px var(--accent)}
+#memberFilters span {font-weight:750}
+#adminHint {font-size:13px; margin:12px 0}
 .empty {text-align:center; padding:44px 25px; color:var(--sub)}
 #notice {position:fixed;bottom:26px;left:50%;transform:translateX(-50%); background:#071d3b; color:white; border:1px solid #3c597c; box-shadow:0 6px 22px #04132730; padding:14px 22px; border-radius:12px; max-width:90%; width:max-content; z-index:5}
 footer.wrap {margin-top:42px;padding:22px 0 32px;border-top:1px solid var(--line)}
@@ -96,6 +122,9 @@ footer.wrap {margin-top:42px;padding:22px 0 32px;border-top:1px solid var(--line
   .gate {flex-direction:column;align-items:flex-start}
   .gate form {width:100%;max-width:480px}
 }
+@media(max-width:810px) {
+  .stats-grid {grid-template-columns: minmax(0,1fr); gap:12px}
+}
 @media(max-width:630px) {
   header>.wrap {min-height:63px;gap:5px}
   .brand {font-size:16px; gap:6px}
@@ -108,6 +137,15 @@ footer.wrap {margin-top:42px;padding:22px 0 32px;border-top:1px solid var(--line
   .tabs button {font-size:12px; padding:10px 5px}
   .layout,.column {gap:12px}
   .panel:not(nav) {padding:16px}
+  #admin>.controls h2 {flex-basis:100%; margin-bottom:5px}
+  #admin>.controls {justify-content:flex-start}
+  #admin>.controls button {flex:1; padding:9px}
+  .stats-summary,.stats-trend {padding:14px}
+  .stats-total strong {font-size:33px}
+  .join-totals dt,.stats-trend small {font-size:12px}
+  .join-totals dd {font-size:19px}
+  #joinChart small,#joinChart b {font-size:11px}
+  #memberFilters button {font-size:12px; padding:8px 10px; gap:6px}
   h2,.post h3 {font-size:18px}
   .row {gap:6px}
   .controls .space,.actions .space {display:none}

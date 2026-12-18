@@ -11,6 +11,14 @@ GitHub Pages publishes the site. Firestore rules have a separate release in proj
 3. Check that a signed-out visit offers sign-in, that signing in returns to Community and that choosing Join shows the feed. A member must have an active membership to open a discussion. If a membership read fails, the page hides the feed and joining controls. Never enable broad access to resolve a permission error.
 4. Sign in as the existing administrator and join. Administration contains Members and Reports. Pin and delete controls appear on discussions. Restore lets a suspended or removed account choose to join again.
 
+## Membership analytics
+
+Sign in as the owner and open [Administration → Members](https://www.telcomdigitalhub.com/community.html#admin). Active members are accounts that currently have Community access, including the owner. The all-time total counts each account that joined once, including former members. Restored users appear under Left until they rejoin.
+
+The chart and joining totals use each account's original join date. The last 7 and 30 calendar days include today in the browser's local time zone. The figures refresh with the existing member list and at local midnight. Status filters apply only to the list. No additional queries, database writes or analytics services are required.
+
+Run `node _tests/community.stats.test.mjs` with Node.js 22.7 or newer to check the totals and date boundaries.
+
 ## Data
 
 - `communityMembers/{uid}` stores the chosen display name and membership state. The owner and individual member can read that record. Only the owner can list memberships.
