@@ -178,7 +178,9 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/communityMembers/$(request.auth.uid)).data;
     }
     function inCommunity() {
-      return communityAccount() && myMembership().status == 'active';
+      return communityAccount()
+        && exists(/databases/$(database)/documents/communityMembers/$(request.auth.uid))
+        && myMembership().status == 'active';
     }
     function communityAuthor(d) {
       return inCommunity() && d.uid == request.auth.uid && d.name == myMembership().name
