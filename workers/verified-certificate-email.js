@@ -1,3 +1,4 @@
+import { COMMUNITY_CRON, runCommunityAlerts } from './community-alerts.mjs';
 // Cloudflare Worker: scheduled verified-certificate email delivery.
 // Configure SERVICE_ACCOUNT_JSON, RESEND_API_KEY, RESEND_FROM as Worker secrets.
 const PROJECT='telecomhu-1c41c';
@@ -48,6 +49,13 @@ async function run(env){
  console.log('Verification email sweep:',sent,'sent,',skipped,'skipped');
 }
 export default{
- async scheduled(event,env,ctx){ctx.waitUntil(run(env))},
+ async scheduled(event,env,ctx){
+  if(event.cron===COMMUNITY_CRON){
+   if(env.COMMUNITY_ALERT_ENABLED==='true'){
+    ctx.waitUntil((async()=>runCommunityAlerts({env,token:await accessToken(env),base}))());
+   }
+  }else if(event.cron==='*/15 * * * *'){ctx.waitUntil(run(env))}
+ },
  async fetch(){return new Response('Verified-certificate email service is running. Delivery uses scheduled checks.',{status:200,headers:{'content-type':'text/plain'}})}
 };
+
