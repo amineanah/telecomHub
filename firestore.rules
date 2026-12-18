@@ -4,6 +4,78 @@ service cloud.firestore {
     function admin() {
       return request.auth != null && request.auth.uid == "wq68WfHSlzW1SNCeyIC2uoNwYvd2";
     }
+
+    // Community: server-enforced membership, separate from existing site data.
+    function communitySigned() { return request.auth != null; }
+    function communityMemberPath(uid) { return /databases/$(database)/documents/communityMembers/$(uid); }
+    function communityActive() { return communitySigned() && exists(communityMemberPath(request.auth.uid)) && get(communityMemberPath(request.auth.uid)).data.status == 'active'; }
+    function communityName() { return get(communityMemberPath(request.auth.uid)).data.name; }
+    function communityPostVisible(postId) { return exists(/databases/$(database)/documents/communityPosts/$(postId)) && get(/databases/$(database)/documents/communityPosts/$(postId)).data.status == 'published'; }
+    function communityText(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
+    function communityCategory(v) { return v in ['4G / 5G','RF Engineering','Fiber / FTTH','Transmission','IP / Core','Quality / EHS','Careers','General']; }
+    match /communityMembers/{uid} {
+      function owner() { return communitySigned() && request.auth.uid == uid; }
+      function validMember() { return request.resource.data.keys().hasAll(['name','status','joinedAt','updatedAt'])
+        && request.resource.data.keys().hasOnly(['name','status','joinedAt','updatedAt'])
+        && communityText(request.resource.data.name,80) && request.resource.data.status in ['active','left','suspended','removed']
+        && request.resource.data.joinedAt is timestamp && request.resource.data.updatedAt == request.time; }
+      allow get: if owner() || admin();
+      allow list: if admin();
+      allow create: if owner() && validMember() && request.resource.data.status == 'active' && request.resource.data.joinedAt == request.time;
+      allow update: if validMember() && request.resource.data.joinedAt == resource.data.joinedAt
+        && request.resource.data.name == resource.data.name
+        && (admin() || (owner() && resource.data.status in ['active','left'] && request.resource.data.status in ['active','left']));
+      allow delete: if false;
+    }
+    match /communityPosts/{postId} {
+      allow get, list: if admin() || (communityActive() && resource.data.status == 'published');
+      allow create: if communityActive()
+        && request.resource.data.keys().hasAll(['uid','name','title','body','category','status','pinned','createdAt','updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid','name','title','body','category','status','pinned','createdAt','updatedAt'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.name == communityName()
+        && communityText(request.resource.data.title,130) && communityText(request.resource.data.body,3000)
+        && communityCategory(request.resource.data.category) && request.resource.data.status == 'published'
+        && request.resource.data.pinned == false && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','pinned','updatedAt'])
+        && request.resource.data.status in ['published','removed'] && request.resource.data.pinned is bool && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+      match /comments/{commentId} {
+        allow get, list: if admin() || (communityActive() && communityPostVisible(postId) && resource.data.status == 'published');
+        allow create: if communityActive() && communityPostVisible(postId)
+          && request.resource.data.keys().hasAll(['uid','name','body','status','createdAt','updatedAt'])
+          && request.resource.data.keys().hasOnly(['uid','name','body','status','createdAt','updatedAt'])
+          && request.resource.data.uid == request.auth.uid && request.resource.data.name == communityName()
+          && communityText(request.resource.data.body,1000) && request.resource.data.status == 'published'
+          && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+        allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+          && request.resource.data.status in ['published','removed'] && request.resource.data.updatedAt == request.time;
+        allow delete: if false;
+      }
+      match /likes/{uid} {
+        allow get: if communitySigned() && request.auth.uid == uid && communityActive() && communityPostVisible(postId);
+        allow list: if false;
+        allow create: if communityActive() && communityPostVisible(postId) && request.auth.uid == uid
+          && request.resource.data.keys().hasAll(['createdAt']) && request.resource.data.keys().hasOnly(['createdAt'])
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if communityActive() && request.auth.uid == uid && communityPostVisible(postId);
+      }
+    }
+    match /communityReports/{reportId} {
+      allow get, list: if admin();
+      allow create: if communityActive()
+        && request.resource.data.keys().hasAll(['uid','postId','reason','status','createdAt','updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid','postId','reason','status','createdAt','updatedAt'])
+        && request.resource.data.uid == request.auth.uid && communityText(request.resource.data.postId,128)
+        && reportId == request.resource.data.postId + '_' + request.auth.uid
+        && communityPostVisible(request.resource.data.postId)
+        && communityText(request.resource.data.reason,500) && request.resource.data.status == 'open'
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+        && request.resource.data.status in ['open','resolved'] && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
     // Explicit opt-in course enrollments. Learners edit only their own progress;
     // the designated administrator can list all enrollments.
     match /courseEnrollments/{enrollmentId} {
