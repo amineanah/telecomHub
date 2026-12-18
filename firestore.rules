@@ -167,5 +167,108 @@ service cloud.firestore {
       allow update: if admin() && validArticle() && request.resource.data.createdAt == resource.data.createdAt;
       allow delete: if admin();
     }
+    // TelecomHub Community v1 start. Keep unrelated rules in this database.
+    function communityAccount() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+    function communityOwner() {
+      return communityAccount() && request.auth.uid == "wq68WfHSlzW1SNCeyIC2uoNwYvd2";
+    }
+    function myMembership() {
+      return get(/databases/$(database)/documents/communityMembers/$(request.auth.uid)).data;
+    }
+    function inCommunity() {
+      return communityAccount() && myMembership().status == 'active';
+    }
+    function communityAuthor(d) {
+      return inCommunity() && d.uid == request.auth.uid && d.name == myMembership().name
+        && d.createdAt == request.time;
+    }
+    function communityText(t, n) {
+      return t is string && t.size() > 0 && t.size() <= n && t.matches('(?s).*\\S.*');
+    }
+    function communityId(id) {
+      return id is string && id.matches('[a-zA-Z0-9]{20}');
+    }
+    function discussionOpen(id) {
+      return get(/databases/$(database)/documents/communityPosts/$(id)).data.deleted == false;
+    }
+    // A tombstone removes the content permanently and prevents reusing the path
+    // to reattach comments or likes from a deleted discussion.
+    function communityDelete() {
+      return inCommunity() && (resource.data.uid == request.auth.uid || communityOwner())
+        && request.resource.data.keys().hasOnly(['deleted', 'createdAt'])
+        && request.resource.data.deleted == true
+        && request.resource.data.createdAt == resource.data.createdAt;
+    }
+    match /communityMembers/{uid} {
+      function self() { return communityAccount() && request.auth.uid == uid; }
+      allow get: if self() || communityOwner();
+      allow list: if communityOwner();
+      allow create: if self()
+        && request.resource.data.keys().hasOnly(['name','status','joinedAt','updatedAt'])
+        && communityText(request.resource.data.name, 60)
+        && request.resource.data.status == 'active'
+        && request.resource.data.joinedAt == request.time && request.resource.data.updatedAt == request.time;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && ((self() && ((resource.data.status == 'left' && request.resource.data.status == 'active')
+                    || (resource.data.status == 'active' && request.resource.data.status == 'left')))
+          || (communityOwner() && request.auth.uid != uid
+              && (request.resource.data.status in ['suspended','removed']
+                  || (resource.data.status in ['suspended','removed'] && request.resource.data.status == 'left'))));
+      // Never delete a suspension or allow a participant to grant themselves a role.
+    }
+    match /communityPosts/{pid} {
+      function validPost(d) {
+        return communityId(pid) && communityAuthor(d)
+          && d.keys().hasOnly(['uid','name','title','body','topic','image','createdAt','pinned','deleted'])
+          && d.deleted == false && d.pinned == false
+          && communityText(d.title, 130) && communityText(d.body, 3000)
+          && d.topic in ['RF & RAN','Fiber & FTTH','Core & IP','Transmission','Career & Jobs','General Q&A']
+          && d.image is string && d.image.size() <= 240000
+          && (d.image == '' || d.image.matches('data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}'));
+      }
+      allow get, list: if inCommunity();
+      allow create: if validPost(request.resource.data);
+      allow update: if resource.data.deleted == false && (communityDelete()
+        || (communityOwner() && inCommunity() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pinned'])
+          && request.resource.data.pinned is bool));
+
+      match /likes/{uid} {
+        allow get, list: if inCommunity() && discussionOpen(pid);
+        allow create: if inCommunity() && discussionOpen(pid) && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['createdAt']) && request.resource.data.createdAt == request.time;
+        allow delete: if inCommunity() && discussionOpen(pid) && uid == request.auth.uid;
+      }
+      match /comments/{cid} {
+        function rootComment(id) {
+          let parent = get(/databases/$(database)/documents/communityPosts/$(pid)/comments/$(id)).data;
+          return parent.deleted == false && parent.parent == '';
+        }
+        function validComment(d) {
+          return communityId(cid) && communityAuthor(d) && discussionOpen(pid)
+            && d.keys().hasOnly(['uid','name','body','parent','createdAt','deleted'])
+            && d.deleted == false && communityText(d.body, 800)
+            && (d.parent == '' || (communityId(d.parent) && rootComment(d.parent)));
+        }
+        allow get, list: if inCommunity() && discussionOpen(pid);
+        allow create: if validComment(request.resource.data);
+        allow update: if resource.data.deleted == false && discussionOpen(pid) && communityDelete();
+      }
+    }
+    match /communityReports/{rid} {
+      function validReport(d) {
+        return inCommunity() && d.keys().hasOnly(['uid','post','comment','reason','createdAt'])
+          && d.uid == request.auth.uid && d.createdAt == request.time
+          && communityId(d.post) && discussionOpen(d.post)
+          && (d.comment == '' || (communityId(d.comment)
+            && get(/databases/$(database)/documents/communityPosts/$(d.post)/comments/$(d.comment)).data.deleted == false))
+          && rid == d.uid + '_' + d.post + '_' + d.comment && communityText(d.reason, 300);
+      }
+      allow create: if validReport(request.resource.data);
+      allow get, list, delete: if communityOwner() && inCommunity();
+    }
+    // TelecomHub Community v1 end.
   }
 }

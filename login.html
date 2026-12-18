@@ -511,7 +511,7 @@ form.addEventListener("submit", async (event) => {
       );
 
       const nextPage = new URLSearchParams(window.location.search).get("next");
-      const allowedPages = new Set(["project-manager-simulator.html"]);
+      const allowedPages = new Set(["project-manager-simulator.html", "community.html"]);
       window.location.replace(allowedPages.has(nextPage) ? "/" + nextPage : "/");
       return;
     }
