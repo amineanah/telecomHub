@@ -167,6 +167,29 @@ service cloud.firestore {
       allow update: if admin() && validArticle() && request.resource.data.createdAt == resource.data.createdAt;
       allow delete: if admin();
     }
+    // TelecomHub Store: public catalog; existing designated admin controls products.
+    match /storeProducts/{productId} {
+      function validStoreProduct() {
+        let d = request.resource.data;
+        return d.keys().hasAll(['title','category','description','priceCents','format','contents','image','status','createdAt','updatedAt'])
+          && d.keys().hasOnly(['title','category','description','priceCents','format','contents','image','status','createdAt','updatedAt'])
+          && d.title is string && d.title.size() >= 3 && d.title.size() <= 150
+          && d.description is string && d.description.size() >= 10 && d.description.size() <= 2000
+          && d.category in ['Templates','Guides','Courses','Engineering tools']
+          && d.priceCents is int && d.priceCents >= 0 && d.priceCents <= 10000000
+          && d.format is string && d.format.size() > 0 && d.format.size() <= 60
+          && d.contents is string && d.contents.size() <= 5000
+          && d.image is string && d.image.size() <= 240000
+          && (d.image == '' || (d.image.size() <= 1500 && d.image.matches('https://[^ ]+')) || d.image.matches('data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}'))
+          && d.status in ['draft','published']
+          && d.createdAt is timestamp && d.updatedAt == request.time;
+      }
+      allow get, list: if admin() || resource.data.status == 'published';
+      allow create: if admin() && validStoreProduct() && request.resource.data.createdAt == request.time;
+      allow update: if admin() && validStoreProduct() && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if admin();
+    }
+    // TelecomHub Store end.
     // TelecomHub Community v1 start. Keep unrelated rules in this database.
     function communityAccount() {
       return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous';
