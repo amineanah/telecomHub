@@ -2385,7 +2385,7 @@ body.dark-mode .professional-resume .resume-primary{color:#fff}
         }
         .header .platform-nav .nav-community:hover { background: #174c91; color: white; }
         .header .platform-nav .nav-community-icon { width: 18px; height: 18px; flex: 0 0 18px; }
-        @media (max-width: 1240px) {
+        @media (max-width: 1320px) {
             .header {
                 grid-template-columns: minmax(0, 1fr) auto;
                 grid-template-areas: "logo theme" "menu menu";
@@ -2436,6 +2436,10 @@ body.dark-mode .professional-resume .resume-primary{color:#fff}
             .header .nav-group summary, .header .nav-group summary::after,
             .header .platform-nav .nav-community { transition: none; }
         }
+
+        .header .platform-nav .nav-store {display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px 12px;border:1px solid var(--primary-border);border-radius:10px;font:650 13px/1.35 'Inter',system-ui,sans-serif;color:var(--primary);white-space:nowrap;background:var(--primary-subtle);text-decoration:none}
+        .header .platform-nav .nav-store:hover,.header .platform-nav .nav-store:focus-visible {background:var(--primary);color:#fff;outline-offset:3px}
+        @media (max-width:800px){.header .platform-nav .nav-store{grid-column:1/-1}}
 </style>
 <link rel="stylesheet" href="/css/theme.css?v=3">
 <script defer src="/js/theme.js?v=3"></script>
@@ -2508,6 +2512,7 @@ body.dark-mode .professional-resume .resume-primary{color:#fff}
                 <a href="cv-career.html">CV Review &amp; Career Services<small>Free CV review and optional career coaching</small></a>
             </div>
         </details>
+        <a class="nav-store" href="store.html">Store</a>
         <a class="nav-community" href="community.html" title="Explore the Community">
             <svg class="nav-community-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             Telecom Community
@@ -3162,6 +3167,7 @@ body.dark-mode .professional-resume .resume-primary{color:#fff}
         </div>
         <div>
             <h3>Platform</h3>
+            <p><a href="store.html">TelecomHub Store</a></p>
             <a href="smart-workspace.html">Smart Workspace</a><br>
             <a href="community.html">Community</a><br>
             <a href="virtual-telecom-site.html.html">Virtual Site Simulator</a><br>
