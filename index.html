@@ -2265,53 +2265,176 @@ body.dark-mode .professional-resume .resume-primary{color:#fff}
 @media(max-width:430px){.professional-resume .resume-identity{flex-direction:column}.professional-resume .profile-image{width:125px;height:145px}.professional-resume .resume-actions a{width:100%}}
 .professional-resume .resume-employer{margin:0 0 20px;color:var(--primary);font-size:14px;font-weight:700}.professional-resume .resume-role-date{font-size:12px!important;font-weight:600;margin-bottom:7px!important}.professional-resume .resume-step-icon{font-size:11px}body.dark-mode .professional-resume .resume-employer{color:#9dccff}
 
-        /* Keep the workspace shortcut beside the theme switch, above wrapped navigation. */
-        .header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto;
-                  grid-template-areas: "logo menu workspace theme"; gap: 16px; }
-        .header .logo { grid-area: logo; }
-        .header nav { grid-area: menu; flex-wrap: wrap; justify-content: center; gap: 12px 20px; }
-        .header nav a { white-space: nowrap; }
-        .header .theme-toggle { grid-area: theme; }
-        .workspace-link {
-            grid-area: workspace;
-            display: inline-flex;
+        /* Grouped primary navigation: existing tools, no new destinations. */
+        .header {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            grid-template-areas: "logo menu theme";
+            align-items: center;
+            gap: 20px;
+            padding: 16px 4%;
+            position: relative;
+            z-index: 50;
+        }
+        .header .logo { grid-area: logo; min-width: 0; color: var(--text-main); }
+        .header .logo:focus-visible { outline: 3px solid var(--primary); outline-offset: 6px; border-radius: 5px; }
+        .header .theme-toggle { grid-area: theme; justify-self: end; }
+        .header .platform-nav {
+            grid-area: menu;
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            position: relative;
+        }
+        .header .nav-group { position: relative; min-width: 0; }
+        .header .nav-group summary,
+        .header .platform-nav .nav-community {
+            display: flex;
             align-items: center;
             justify-content: center;
-            gap: 9px;
-            padding: 10px 16px;
+            gap: 8px;
             min-height: 44px;
+            padding: 10px 12px;
+            border: 1px solid transparent;
             border-radius: 10px;
-            background: linear-gradient(120deg, #0b63e5, #036aa5);
+            font: 650 13px/1.35 'Inter', system-ui, sans-serif;
+            color: var(--text-main);
+            cursor: pointer;
+            white-space: nowrap;
+            text-decoration: none;
+            transition: background-color .18s, color .18s, border-color .18s;
+        }
+        .header .nav-group summary { list-style: none; }
+        .header .nav-group summary::-webkit-details-marker { display: none; }
+        .header .nav-group summary::marker { content: ""; }
+        .header .nav-group summary::after {
+            content: "";
+            display: block;
+            width: 7px;
+            height: 7px;
+            border-right: 1.7px solid currentColor;
+            border-bottom: 1.7px solid currentColor;
+            transform: translateY(-2px) rotate(45deg);
+            flex: 0 0 7px;
+            opacity: .75;
+            transition: transform .18s;
+        }
+        .header .nav-group[open] summary::after { transform: translateY(2px) rotate(225deg); }
+        .header .nav-group summary:hover, .header .nav-group[open] summary {
+            background: var(--primary-subtle);
+            border-color: var(--primary-border);
+            color: var(--primary);
+        }
+        .header .nav-group summary:focus-visible,
+        .header .nav-panel a:focus-visible,
+        .header .platform-nav .nav-community:focus-visible {
+            outline: 3px solid var(--primary);
+            outline-offset: 3px;
+        }
+        .header .nav-panel {
+            position: absolute;
+            inset-block-start: calc(100% + 10px);
+            inset-inline-start: 0;
+            z-index: 100;
+            display: grid;
+            gap: 2px;
+            width: max-content;
+            min-width: 255px;
+            max-width: 320px;
+            padding: 7px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            box-shadow: var(--card-shadow-hover);
+        }
+        .header .nav-group:not([open]) .nav-panel { display: none; }
+        .header .nav-group.nav-end .nav-panel { inset-inline-start: auto; inset-inline-end: 0; }
+        .header .platform-nav .nav-panel a {
+            display: block;
+            padding: 11px 12px;
+            font-size: 13px;
+            color: var(--text-main);
+            font-weight: 650;
+            line-height: 1.35;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            border-radius: 8px;
+        }
+        .header .nav-panel a:hover, .header .nav-panel a:focus-visible {
+            background: var(--primary-subtle);
+            color: var(--primary);
+        }
+        .header .nav-panel a small {
+            display: block;
+            font-size: 11px;
+            line-height: 1.4;
+            color: var(--text-muted);
+            font-weight: 450;
+            margin-top: 3px;
+        }
+        .header .platform-nav .nav-community {
+            background: linear-gradient(120deg, #2454b7, #176e83);
+            border-color: transparent;
             color: white;
-            font-size: 14px;
-            font-weight: 700;
             box-shadow: 0 3px 9px #0858b92b;
         }
-        .header-tools { grid-area: workspace; display: flex; align-items: stretch; justify-content: flex-end; gap: 8px; min-width: 0; }
-        .header-tools .workspace-link { white-space: nowrap; }
-        .header-tools .community-link { background: linear-gradient(120deg, #2454b7, #176e83); }
-        .header-tools .community-link:hover { background: #174c91; }
-        @media (max-width: 650px) { .header-tools { flex-wrap: wrap; justify-content: stretch; } .header-tools .workspace-link { flex: 1 1 140px; padding-inline: 10px; font-size: 13px; } }
-        .workspace-link:hover { background: #094bb8; }
-        .workspace-link:focus-visible { outline: 3px solid var(--th-accent, #0b63e5); outline-offset: 3px; }
-        @media (max-width: 1620px) {
-            .header {
-                grid-template-columns: minmax(0, 1fr) auto auto;
-                grid-template-areas: "logo workspace theme" "menu menu menu";
-                gap: 14px;
-            }
-        }
-        @media (max-width: 650px) {
+        .header .platform-nav .nav-community:hover { background: #174c91; color: white; }
+        .header .platform-nav .nav-community-icon { width: 18px; height: 18px; flex: 0 0 18px; }
+        @media (max-width: 1240px) {
             .header {
                 grid-template-columns: minmax(0, 1fr) auto;
-                grid-template-areas: "logo theme" "workspace workspace" "menu menu";
+                grid-template-areas: "logo theme" "menu menu";
                 gap: 12px;
             }
-            .header nav { gap: 6px 14px; justify-content: center; }
-            .header nav a { padding-block: 5px; }
+            .header .platform-nav {
+                justify-content: center;
+                padding-top: 12px;
+                border-top: 1px solid var(--header-border);
+                gap: 10px;
+            }
+        }
+        @media (max-width: 800px) {
+            .header { gap: 10px; padding: 14px 4%; }
+            .header .platform-nav {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 7px;
+                align-items: stretch;
+                justify-content: normal;
+                padding-top: 10px;
+            }
+            .header .nav-group { position: static; }
+            .header .nav-group summary {
+                justify-content: space-between;
+                min-height: 44px;
+                padding: 10px 12px;
+                background: var(--bg-card-subtle);
+                border-color: var(--border);
+                white-space: normal;
+            }
+            .header .nav-group .nav-panel,
+            .header .nav-group.nav-end .nav-panel {
+                inset: calc(100% + 7px) 0 auto;
+                min-width: 0;
+                width: auto;
+                max-width: none;
+                max-height: min(440px, 58vh);
+                overflow: auto;
+            }
+            .header .platform-nav .nav-community { grid-column: 1 / -1; }
             .header .logo { gap: 8px; }
             .header .logo-icon { font-size: 30px; }
             .header .logo h1 { font-size: clamp(18px, 5.3vw, 22px); }
+            .header .logo small { font-size: 10px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .header .nav-group summary, .header .nav-group summary::after,
+            .header .platform-nav .nav-community { transition: none; }
         }
 </style>
 <link rel="stylesheet" href="/css/theme.css?v=3">
@@ -2341,46 +2464,85 @@ body.dark-mode .professional-resume .resume-primary{color:#fff}
 <!-- ================= HEADER ================= -->
 
 <header class="header">
-    <div class="logo">
-        <div class="logo-icon">📡</div>
+    <a class="logo" href="#" aria-label="TelecomHub home">
+        <div class="logo-icon" aria-hidden="true">📡</div>
         <div>
             <h1>TELECOM<span>HUB</span></h1>
             <small>Telecom Engineering | 5G | Quality Assurance</small>
         </div>
-    </div>
-    <nav>
-
-
-
-
-
-
-
-         
-        <a href="#">HOME</a>
-        <a href="#virtualTelecomSite">VIRTUAL SITE</a>
-        <a href="site-simulator.html">3D SITE BUILDER</a>
-        <a href="#telecomInterview">INTERVIEW</a>
-        <a href="academy.html">🎓 CERTIFICATION</a>
-        <a href="courses.html">📚 COURSES</a>
-        <a href="cv-career.html">MY SERVICES</a>
-        <a href="project-manager-simulator.html">📋 PROJECT SIMULATOR</a>
+    </a>
+    <nav class="platform-nav" aria-label="Main navigation">
+        <details class="nav-group">
+            <summary>Academy</summary>
+            <div class="nav-panel">
+                <a href="courses.html">Telecom Courses<small>Learn at your own pace</small></a>
+                <a href="academy.html">Certification Academy<small>Practice exams and achievement certificates</small></a>
+                <a href="#telecom-knowledge-hub">Knowledge Hub<small>Technical articles and guides</small></a>
+                <a href="profile.html">My Learning Dashboard<small>Track your assessment progress</small></a>
+            </div>
+        </details>
+        <details class="nav-group">
+            <summary>Engineering Labs</summary>
+            <div class="nav-panel">
+                <a href="#virtualTelecomSite">Virtual Site Inspector<small>Inspect telecom site components</small></a>
+                <a href="virtual-telecom-site.html.html">Full Engineering Simulator<small>Microwave, 5G topology and diagnostics</small></a>
+                <a href="site-simulator.html">3D Site Builder &amp; Drive Test<small>Configure a site and explore RF behavior</small></a>
+                <a href="project-manager-simulator.html">Project Manager Simulator<small>Practice site rollout decisions</small></a>
+            </div>
+        </details>
+        <details class="nav-group nav-end">
+            <summary>Smart Workspace</summary>
+            <div class="nav-panel">
+                <a href="smart-workspace.html#home">Workspace Overview</a>
+                <a href="smart-workspace.html#tasks">Tasks &amp; Notes</a>
+                <a href="smart-workspace.html#compare">Spreadsheet Compare</a>
+                <a href="smart-workspace.html#pdf">PDF Studio</a>
+                <a href="smart-workspace.html#gps">Geo Calculator</a>
+                <a href="smart-workspace.html#reports">Report Builder</a>
+            </div>
+        </details>
+        <details class="nav-group nav-end">
+            <summary>Career Center</summary>
+            <div class="nav-panel">
+                <a href="#telecomInterview">Interview Practice<small>Practice role-specific technical questions</small></a>
+                <a href="cv-career.html">CV Review &amp; Career Services<small>Free CV review and optional career coaching</small></a>
+            </div>
+        </details>
+        <a class="nav-community" href="community.html" title="Explore the Community">
+            <svg class="nav-community-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Telecom Community
+        </a>
     </nav>
-    <div class="header-tools">
-    <a class="workspace-link" href="smart-workspace.html" title="Tasks, spreadsheets, PDFs, field calculations and reports">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
-            <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
-        </svg>
-        Smart Workspace
-    </a>
-    <a class="workspace-link community-link" href="community.html" title="Explore the Community" aria-label="Open Community">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <span>Community</span>
-    </a>
-    </div>
     <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">🌙</button>
 </header>
+<script>
+(function(){
+    const nav = document.querySelector('.platform-nav');
+    if (!nav) return;
+    const groups = Array.from(nav.querySelectorAll('.nav-group'));
+    const close = (except) => groups.forEach(group => { if (group !== except) group.open = false; });
+    // Native details work with keyboard and touch even without JavaScript.
+    nav.addEventListener('toggle', event => {
+        if (groups.includes(event.target) && event.target.open) close(event.target);
+    }, true);
+    document.addEventListener('pointerdown', event => { if (!nav.contains(event.target)) close(); });
+    nav.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        const group = groups.find(item => item.open);
+        if (group) {
+            group.open = false;
+            group.querySelector('summary').focus();
+            event.preventDefault();
+        }
+    });
+    nav.addEventListener('focusout', event => {
+        if (event.relatedTarget && !nav.contains(event.relatedTarget)) close();
+    });
+    nav.addEventListener('click', event => {
+        if (event.target.closest('.nav-panel a')) close();
+    });
+})();
+</script>
 
 <main class="container">
 
