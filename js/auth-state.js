@@ -34,7 +34,7 @@ if (!loginBtn || !logoutBtn || !userName) {
       userName.hidden = false;
 
       userName.style.cursor = "pointer";
-      userName.setAttribute("title","Open My Profile");
+      userName.setAttribute("title","Open My Dashboard");
       userName.removeAttribute("role");
       userName.removeAttribute("tabindex");
       userName.onclick=null;

@@ -19,8 +19,12 @@ service cloud.firestore {
           && request.resource.data.completed.hasOnly([0,1,2,3,4,5,6,7,8,9,10,11])
           && request.resource.data.updatedAt == request.time;
       }
-      allow get: if request.auth != null && (admin() || resource.data.uid == request.auth.uid);
-      allow list: if admin();
+      // Permit reading the deterministic own enrollment path before it exists.
+      allow get: if request.auth != null && (admin() || (!exists(/databases/$(database)/documents/courseEnrollments/$(enrollmentId))
+          && enrollmentId in [request.auth.uid + '_5g', request.auth.uid + '_fiber',
+            request.auth.uid + '_rf', request.auth.uid + '_ehs', request.auth.uid + '_quality'])
+        || resource.data.uid == request.auth.uid);
+      allow list: if request.auth != null && (admin() || resource.data.uid == request.auth.uid);
       allow create: if signedOwner() && validEnrollment() && request.resource.data.createdAt == request.time;
       allow update: if signedOwner() && validEnrollment()
         && request.resource.data.uid == resource.data.uid
@@ -28,6 +32,48 @@ service cloud.firestore {
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.completed.hasAll(resource.data.completed);
       allow delete: if false;
+    }
+    // Private personalized dashboard. No administrator or public read access.
+    // Tracking is optional; only known tool IDs and timestamps are recorded.
+    function dashboardOwner(userId) {
+      return request.auth != null && request.auth.uid == userId
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+    function dashboardArticleId(id) {
+      return id in ['networks','ran','massive-mimo','fiber-optics','gpon-vs-xgs-pon',
+        'ftta-vs-fttb-vs-fttc','telecom-site-installation-best-practices',
+        'site-visit-sbc-training','positive-site-inspection','ehs','ai-and-automation-in-telecom',
+        'ip-core','transmission','power-energy','iot']
+        || id.matches('dynamic-[A-Za-z0-9_-]{1,150}');
+    }
+    match /users/{userId}/dashboardBookmarks/{bookmarkId} {
+      allow get, list, delete: if dashboardOwner(userId);
+      allow create, update: if dashboardOwner(userId) && dashboardArticleId(bookmarkId)
+        && request.resource.data.keys().hasOnly(['title','category','savedAt'])
+        && request.resource.data.keys().hasAll(['title','category','savedAt'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 150
+        && request.resource.data.category in ['5g','ran','fiber','ehs','site','ai','tools','core','power']
+        && request.resource.data.savedAt == request.time;
+    }
+    match /users/{userId}/dashboardSettings/{settingId} {
+      allow get: if dashboardOwner(userId) && settingId == 'preferences';
+      allow list, delete: if false;
+      allow create, update: if dashboardOwner(userId) && settingId == 'preferences'
+        && request.resource.data.keys().hasOnly(['rememberTools','updatedAt'])
+        && request.resource.data.keys().hasAll(['rememberTools','updatedAt'])
+        && request.resource.data.rememberTools is bool
+        && request.resource.data.updatedAt == request.time;
+    }
+    match /users/{userId}/dashboardTools/{toolId} {
+      allow get, list, delete: if dashboardOwner(userId);
+      allow create, update: if dashboardOwner(userId)
+        && toolId in ['virtual-site','3d-site','project-simulator','cv-career','interview',
+                      'workspace','tasks','compare','pdf','gps','reports']
+        && get(/databases/$(database)/documents/users/$(userId)/dashboardSettings/preferences).data.rememberTools == true
+        && request.resource.data.keys().hasOnly(['openedAt'])
+        && request.resource.data.keys().hasAll(['openedAt'])
+        && request.resource.data.openedAt == request.time;
     }
     // Admin collection-group queries across all learner certificate subcollections.
     match /{path=**}/certificates/{certificateId} {
@@ -101,7 +147,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasAll(['fullName','specialization','experience','updatedAt'])
         && request.resource.data.fullName is string
         && request.resource.data.fullName.size() >= 2 && request.resource.data.fullName.size() <= 90
-        && request.resource.data.specialization in ['', '5G / RAN','RF Optimization','Fiber / FTTH','IP / Core Networks','Transmission','Telecom Site Engineering','Power & Energy','Other']
+        && request.resource.data.specialization in ['', '5G / RAN','RF Optimization','Fiber / FTTH','IP / Core Networks','Transmission','Telecom Site Engineering','Power & Energy','QA/QC & EHS','Other']
         && request.resource.data.experience in ['', 'Student','Junior (0–2 years)','Mid-level (3–5 years)','Senior (6+ years)']
         && request.resource.data.updatedAt == request.time;
     }
