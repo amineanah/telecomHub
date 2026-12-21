@@ -2754,7 +2754,10 @@ body.dark-mode .professional-resume .resume-primary{color:#fff}
                 frame.referrerPolicy = 'strict-origin-when-cross-origin';
                 if (!first) frame.loading = 'lazy';
                 const url = new URL('https://www.youtube-nocookie.com/embed/' + (first ? 'videoseries' : id));
-                if (first) url.searchParams.set('list', feed.id);
+                if (first) {
+                    url.searchParams.set('list', feed.id);
+                    url.searchParams.set('controls', '1');
+                }
                 for (const [k,v] of Object.entries({enablejsapi:1,origin:location.origin,playsinline:1,rel:0})) url.searchParams.set(k,v);
                 frame.src = url.href;
                 card.append(frame,caption);
@@ -2779,7 +2782,8 @@ body.dark-mode .professional-resume .resume-primary{color:#fff}
                     if (first) readFeed(player);
                     const data = player.getVideoData?.();
                     if (data?.title) heading.textContent = frame.title = data.title;
-                    if (first && current.ids.length) watch(current.ids[player.getPlaylistIndex?.()] || current.ids[0]);
+                    const active = data?.video_id || current.ids[player.getPlaylistIndex?.()] || current.ids[0];
+                    if (first && active) watch(active);
                 }
                 current.players.push(new YT.Player(frame, {events:{
                     onReady:update, onStateChange:update,
@@ -2802,7 +2806,21 @@ body.dark-mode .professional-resume .resume-primary{color:#fff}
                 more.hidden = current.shown >= current.ids.length;
             }
             more.onclick = appendBatch;
-            current.timer = setTimeout(fallback, 15000);
+            // The Shorts player can show the latest upload without exposing
+            // the rest of the playlist. Keep that live player in place.
+            function keepLatest() {
+                if (current !== session || current.failed || current.ids.length) return;
+                const first = current.players[0];
+                readFeed(first);
+                if (current.ids.length) return;
+                const latest = first.getVideoData?.()?.video_id;
+                const saved = Array.from(feed.fallback.querySelectorAll('iframe'), el =>
+                    new URL(el.src).pathname.split('/').pop());
+                current.ids = [latest || null, ...saved.filter(id => id !== latest).slice(latest ? 0 : 1)];
+                note.textContent = 'Latest upload and featured ' + label;
+                appendBatch();
+            }
+            current.timer = setTimeout(keepLatest, 5000);
             addPlayer(null,0);
         }
         function start() {
