@@ -2466,6 +2466,8 @@ body.dark-mode .professional-resume .resume-primary{color:#fff}
 #signal-trends :focus-visible{outline:3px solid #ffbc59;outline-offset:3px}
 #signal-trends .st-foot{border-top:1px solid #ffffff30;padding-top:16px;color:#c2d9ed;font-size:14px}
 #signal-trends .st-link{color:white;font-weight:700;font-size:15px;text-decoration:none}
+#signal-trends .st-watch{display:block;color:#86e4ff;font-size:13px;font-weight:600;margin-top:6px;text-decoration:none}
+#signal-trends .st-watch:hover{text-decoration:underline}
 #signal-trends button.st-more{border:1px solid #65e8ff;color:#65e8ff}
 #signal-trends .st-link:hover{color:#64eaff}
 @media(max-width:1020px){
@@ -2757,16 +2759,40 @@ body.dark-mode .professional-resume .resume-primary{color:#fff}
                 frame.src = url.href;
                 card.append(frame,caption);
                 list.append(card);
+                const link = document.createElement('a');
+                link.className = 'st-watch';
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.textContent = 'Watch on YouTube ↗';
+                const known = id && feed.fallback.querySelector('iframe[src*="/' + id + '?"]');
+                const heading = document.createElement('span');
+                heading.textContent = known?.title || '';
+                caption.append(heading,link);
+                function watch(video) {
+                    link.href = 'https://www.youtube.com/' + (format === 'shorts' ? 'shorts/' : 'watch?v=') + video;
+                }
+                if (id) watch(id);
+                else link.href = 'https://www.youtube.com/playlist?list=' + feed.id;
                 function update(event) {
                     if (session !== current || current.failed) return;
                     const player = event.target;
-                    const title = player.getVideoData?.()?.title;
-                    if (title) caption.textContent = frame.title = title;
                     if (first) readFeed(player);
+                    const data = player.getVideoData?.();
+                    if (data?.title) heading.textContent = frame.title = data.title;
+                    if (first && current.ids.length) watch(current.ids[player.getPlaylistIndex?.()] || current.ids[0]);
                 }
                 current.players.push(new YT.Player(frame, {events:{
                     onReady:update, onStateChange:update,
-                    onError:() => { if (first) fallback(); }
+                    onError:() => {
+                        if (current !== session || current.failed) return;
+                        if (first && !current.ids.length) return fallback();
+                        const video = id || current.ids[0];
+                        if (!video || !frame.isConnected) return;
+                        const plain = frame.cloneNode(false);
+                        plain.removeAttribute('id');
+                        plain.src = 'https://www.youtube-nocookie.com/embed/' + video + '?rel=0&playsinline=1';
+                        frame.replaceWith(plain);
+                    }
                 }}));
                 current.shown++;
             }
