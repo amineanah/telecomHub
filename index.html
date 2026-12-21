@@ -1083,85 +1083,7 @@
         }
         body:not(.dark-mode) .interview-result-card span { color: var(--text-muted); }
 
-        /* ================= VIDEO SHOWCASE ================= */
-
-        .video-showcase {
-            margin-top: 22px;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 28px;
-            overflow: hidden;
-            transition: background 0.3s ease, border-color 0.3s ease;
-        }
-
-        body.dark-mode .video-showcase {
-            background: linear-gradient(135deg, #0b1220, #1e293b);
-            border: 1px solid #334155;
-        }
-
-        .video-showcase-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 22px;
-            gap: 12px;
-            color: var(--text-main);
-        }
-
-        .video-showcase-header h2 {
-            font-size: 30px;
-            margin-top: 0;
-            line-height: 1.2;
-            color: var(--text-main);
-        }
-
-        body.dark-mode .video-showcase-header h2 { color: #ffffff; }
-
-        .video-showcase-header span {
-            color: var(--primary);
-            font-size: 12px;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-        }
-
-        body.dark-mode .video-showcase-header span { color: #cfe0ff; }
-
-        .video-showcase-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 24px;
-        }
-
-        .video-card {
-            background: var(--bg-card-subtle);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            overflow: hidden;
-            position: relative;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        body.dark-mode .video-card {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-        }
-
-        .video-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 16px 34px rgba(11, 99, 229, 0.18);
-        }
-
-        .video-card video,
-        .video-card .video-embed {
-            display: block;
-            width: 100%;
-            aspect-ratio: 16 / 9;
-            height: auto;
-            background: #000;
-        }
-
+        /* Shared video embeds */
         .video-embed {
             border: 0;
         }
@@ -1186,60 +1108,6 @@
             letter-spacing: .8px;
             padding: 6px 8px;
             text-transform: uppercase;
-        }
-
-        .video-card-content {
-            padding: 18px 18px 20px;
-            color: var(--text-main);
-        }
-
-        body.dark-mode .video-card-content { color: white; }
-
-        .video-label {
-            display: inline-block;
-            font-size: 10px;
-            font-weight: bold;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--primary);
-            margin-bottom: 8px;
-        }
-
-        body.dark-mode .video-label { color: #cfe0ff; }
-
-        .video-title {
-            font-size: 20px;
-            line-height: 1.4;
-            font-weight: 700;
-            margin: 0;
-            color: var(--text-main);
-        }
-
-        body.dark-mode .video-title { color: white; }
-
-        .video-meta {
-            margin-top: 10px;
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-
-        body.dark-mode .video-meta { color: #dbe7ff; }
-
-        .video-cta {
-            margin-top: 22px;
-            display: inline-block;
-            background: var(--primary-gradient);
-            color: white;
-            font-weight: 700;
-            padding: 13px 24px;
-            border-radius: 8px;
-            text-decoration: none;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .video-cta:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 26px rgba(11, 99, 229, 0.28);
         }
 
         /* ================= PROFESSIONAL PROFILE ================= */
@@ -2692,6 +2560,14 @@ body.dark-mode .professional-resume .resume-primary{color:#fff}
                 <iframe class="video-embed" src="https://www.youtube-nocookie.com/embed/FNdQY4Cqhdw?rel=0&amp;playsinline=1" title="Explore a virtual 5G site" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
                 <figcaption>Explore a virtual 5G site</figcaption>
             </figure>
+            <figure>
+                <iframe class="video-embed" src="https://www.youtube-nocookie.com/embed/Un7ViCYArN8?rel=0&amp;playsinline=1" title="1st SBC training for 5G installation" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <figcaption>1st SBC training for 5G installation</figcaption>
+            </figure>
+            <figure>
+                <iframe class="video-embed" src="https://www.youtube-nocookie.com/embed/_pICauw46cU?rel=0&amp;playsinline=1" title="5G site installation and quality assurance walkthrough" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <figcaption>5G site installation and quality assurance walkthrough</figcaption>
+            </figure>
         </template>
         <div class="st-head st-foot">
             <span class="st-note" aria-live="polite">Featured Shorts</span>
@@ -3182,35 +3058,6 @@ body.dark-mode .professional-resume .resume-primary{color:#fff}
                 </div>
             </div>
         </div>
-    </section>
-
-    <!-- ================= VIDEO SHOWCASE ================= -->
-
-    <section class="video-showcase">
-        <div class="video-showcase-header">
-            <h2>Training & Site Video Highlights</h2>
-            <span>Watch & Learn</span>
-        </div>
-        <div class="video-showcase-grid">
-            <div class="video-card">
-                <iframe class="video-embed" src="https://www.youtube-nocookie.com/embed/Un7ViCYArN8?rel=0" title="1st SBC training for 5G installation" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                <div class="video-card-content">
-                    <span class="video-label">Featured</span>
-                    <p class="video-title">1st SBC training for 5G installation</p>
-                    <div class="video-meta">Telecom field training • 5G installation</div>
-                </div>
-            </div>
-
-            <div class="video-card">
-                <iframe class="video-embed" src="https://www.youtube-nocookie.com/embed/_pICauw46cU?rel=0" title="5G site installation and quality assurance walkthrough" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                <div class="video-card-content">
-                    <span class="video-label">2nd Batch Training</span>
-                    <p class="video-title">5G site installation and quality assurance walkthrough</p>
-                    <div class="video-meta">SBC training • Field operations • QA / QC</div>
-                </div>
-            </div>
-        </div>
-        <a href="site-visit-sbc-training.html" class="video-cta">Explore Full Training Field Report & Gallery →</a>
     </section>
 
     <!-- ================= PROFESSIONAL PROFILE ================= -->
