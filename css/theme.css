@@ -68,3 +68,35 @@ html[data-telecom-theme] :is(header,footer)[data-telecom-policy-links]{color:#e6
 
 /* Compact, icon-only theme buttons on every page. */
 #themeToggle.telecom-icon-only,#telecom-global-theme.telecom-icon-only{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border-radius:50%!important;font-size:22px!important;line-height:1!important;letter-spacing:0!important;white-space:nowrap!important;flex:0 0 44px!important}
+
+/* Signal Trends uses its original navy palette in dark mode. */
+html[data-telecom-theme="light"] #signal-trends {
+  background: var(--th-surface);
+  color: var(--th-text);
+  box-shadow: inset 0 0 0 1px var(--th-border);
+}
+html[data-telecom-theme="light"] #signal-trends :is(h2, figcaption, button) {
+  color: var(--th-text);
+}
+html[data-telecom-theme="light"] #signal-trends :is(.st-label, .st-foot) {
+  color: var(--th-muted);
+  border-color: var(--th-border);
+}
+html[data-telecom-theme="light"] #signal-trends :is(h2 span, .st-link, .st-watch, button.st-more) {
+  color: var(--th-accent);
+  border-color: var(--th-accent);
+}
+html[data-telecom-theme="light"] #signal-trends .st-switch {
+  background: var(--th-surface-alt);
+  border-color: var(--th-border);
+}
+html[data-telecom-theme="light"] #signal-trends button[aria-pressed="true"] {
+  background: var(--th-accent);
+  color: var(--th-surface);
+}
+html[data-telecom-theme="light"] #signal-trends .st-link:hover {
+  text-decoration: underline;
+}
+html[data-telecom-theme="light"] #signal-trends :focus-visible {
+  outline-color: var(--th-text);
+}
