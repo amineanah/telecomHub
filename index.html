@@ -2712,6 +2712,8 @@ body.dark-mode .professional-resume .resume-primary{color:#fff}
             shorts: {id: 'UUSH' + channel, size: 4, fallback: list.cloneNode(true)},
             videos: {id: 'UULF' + channel, size: 3, fallback: root.querySelector('template').content}
         };
+        // Before metadata arrives YouTube may return the embed path as an ID.
+        const usableId = id => typeof id === 'string' && id !== 'videoseries' && /^[A-Za-z0-9_-]{11}$/.test(id);
         let session;
         function mount(format) {
             if (session) {
@@ -2735,7 +2737,7 @@ body.dark-mode .professional-resume .resume-primary{color:#fff}
             }
             function readFeed(player) {
                 if (current !== session || current.ids.length || current.failed) return;
-                const ids = (player.getPlaylist() || []).filter(id => /^[A-Za-z0-9_-]{11}$/.test(id));
+                const ids = (player.getPlaylist() || []).filter(usableId);
                 if (!ids.length) return;
                 current.ids = Array.from(new Set(ids));
                 clearTimeout(current.timer);
@@ -2781,9 +2783,9 @@ body.dark-mode .professional-resume .resume-primary{color:#fff}
                     const player = event.target;
                     if (first) readFeed(player);
                     const data = player.getVideoData?.();
-                    if (data?.title) heading.textContent = frame.title = data.title;
-                    const active = data?.video_id || current.ids[player.getPlaylistIndex?.()] || current.ids[0];
-                    if (first && active) watch(active);
+                    if (data?.title && data.title !== "YouTube video player") heading.textContent = frame.title = data.title;
+                    const active = usableId(data?.video_id) ? data.video_id : current.ids[player.getPlaylistIndex?.()] || current.ids[0];
+                    if (first && usableId(active)) watch(active);
                 }
                 current.players.push(new YT.Player(frame, {events:{
                     onReady:update, onStateChange:update,
@@ -2813,7 +2815,8 @@ body.dark-mode .professional-resume .resume-primary{color:#fff}
                 const first = current.players[0];
                 readFeed(first);
                 if (current.ids.length) return;
-                const latest = first.getVideoData?.()?.video_id;
+                const candidate = first.getVideoData?.()?.video_id;
+                const latest = usableId(candidate) ? candidate : null;
                 const saved = Array.from(feed.fallback.querySelectorAll('iframe'), el =>
                     new URL(el.src).pathname.split('/').pop());
                 current.ids = [latest || null, ...saved.filter(id => id !== latest).slice(latest ? 0 : 1)];
