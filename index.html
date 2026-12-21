@@ -2466,6 +2466,7 @@ body.dark-mode .professional-resume .resume-primary{color:#fff}
 #signal-trends :focus-visible{outline:3px solid #ffbc59;outline-offset:3px}
 #signal-trends .st-foot{border-top:1px solid #ffffff30;padding-top:16px;color:#c2d9ed;font-size:14px}
 #signal-trends .st-link{color:white;font-weight:700;font-size:15px;text-decoration:none}
+#signal-trends button.st-more{border:1px solid #65e8ff;color:#65e8ff}
 #signal-trends .st-link:hover{color:#64eaff}
 @media(max-width:1020px){
   #signal-trends .st-list{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -2691,7 +2692,8 @@ body.dark-mode .professional-resume .resume-primary{color:#fff}
             </figure>
         </template>
         <div class="st-head st-foot">
-            <span>Captions in English, French and Arabic</span>
+            <span class="st-note" aria-live="polite">Featured Shorts</span>
+            <button type="button" class="st-more" hidden>Show more ↓</button>
             <a class="st-link" href="https://www.youtube.com/channel/UCuaEHC4x7HaAoEJyDpSVYxA" target="_blank" rel="noopener noreferrer">Visit our YouTube channel ↗</a>
         </div>
     </section>
@@ -2700,20 +2702,111 @@ body.dark-mode .professional-resume .resume-primary{color:#fff}
         const root = document.getElementById('signal-trends');
         const picker = root.querySelector('.st-switch');
         const list = root.querySelector('.st-list');
-        const formats = {
-            shorts: list.cloneNode(true),
-            videos: root.querySelector('template').content
+        const more = root.querySelector('.st-more');
+        const note = root.querySelector('.st-note');
+        // YouTube's public format playlists use the channel ID without the UC prefix.
+        const channel = 'uaEHC4x7HaAoEJyDpSVYxA';
+        const feeds = {
+            shorts: {id: 'UUSH' + channel, size: 4, fallback: list.cloneNode(true)},
+            videos: {id: 'UULF' + channel, size: 3, fallback: root.querySelector('template').content}
         };
-        picker.hidden = false;
-        picker.addEventListener('click', event => {
-            const button = event.target.closest('button');
-            if (!button || button.dataset.format === list.dataset.format) return;
-            const format = button.dataset.format;
-            // Remove inactive players so audio stops when switching formats.
-            list.replaceChildren(...formats[format].cloneNode(true).children);
+        let session;
+        function mount(format) {
+            if (session) {
+                clearTimeout(session.timer);
+                for (const player of session.players) player.destroy();
+            }
+            const feed = feeds[format];
+            const current = session = { players: [], ids: [], shown: 0 };
+            const label = format === 'shorts' ? 'Shorts' : 'videos';
             list.dataset.format = format;
-            for (const item of picker.children) item.setAttribute('aria-pressed', String(item === button));
-        });
+            list.replaceChildren();
+            more.hidden = true;
+            note.textContent = 'Loading channel ' + label + '…';
+            function fallback() {
+                if (current !== session || current.ids.length || current.failed) return;
+                current.failed = true;
+                for (const p of current.players) p.destroy();
+                current.players.length = 0;
+                list.replaceChildren(feed.fallback.cloneNode(true));
+                note.textContent = 'Featured ' + label;
+            }
+            function readFeed(player) {
+                if (current !== session || current.ids.length || current.failed) return;
+                const ids = (player.getPlaylist() || []).filter(id => /^[A-Za-z0-9_-]{11}$/.test(id));
+                if (!ids.length) return;
+                current.ids = Array.from(new Set(ids));
+                clearTimeout(current.timer);
+                note.textContent = 'Latest ' + label + ' from Telecom Digital HUB';
+                appendBatch();
+            }
+            function addPlayer(id, position) {
+                const card = document.createElement('figure');
+                const caption = document.createElement('figcaption');
+                const frame = document.createElement('iframe');
+                const first = position === 0;
+                frame.className = 'video-embed';
+                frame.title = 'Telecom Digital HUB • ' + label + ' ' + (position + 1);
+                frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+                frame.allowFullscreen = true;
+                frame.referrerPolicy = 'strict-origin-when-cross-origin';
+                if (!first) frame.loading = 'lazy';
+                const url = new URL('https://www.youtube-nocookie.com/embed/' + (first ? 'videoseries' : id));
+                if (first) url.searchParams.set('list', feed.id);
+                for (const [k,v] of Object.entries({enablejsapi:1,origin:location.origin,playsinline:1,rel:0})) url.searchParams.set(k,v);
+                frame.src = url.href;
+                card.append(frame,caption);
+                list.append(card);
+                function update(event) {
+                    if (session !== current || current.failed) return;
+                    const player = event.target;
+                    const title = player.getVideoData?.()?.title;
+                    if (title) caption.textContent = frame.title = title;
+                    if (first) readFeed(player);
+                }
+                current.players.push(new YT.Player(frame, {events:{
+                    onReady:update, onStateChange:update,
+                    onError:() => { if (first) fallback(); }
+                }}));
+                current.shown++;
+            }
+            function appendBatch() {
+                const limit = Math.min(current.ids.length, current.shown + feed.size - (current.shown === 1 ? 1 : 0));
+                while (current.shown < limit) addPlayer(current.ids[current.shown], current.shown);
+                more.hidden = current.shown >= current.ids.length;
+            }
+            more.onclick = appendBatch;
+            current.timer = setTimeout(fallback, 15000);
+            addPlayer(null,0);
+        }
+        function start() {
+            if (session || !window.YT?.Player) return;
+            picker.hidden = false;
+            mount('shorts');
+            picker.addEventListener('click', event => {
+                const button = event.target.closest('button');
+                if (!button || button.dataset.format === list.dataset.format) return;
+                for (const item of picker.children) item.setAttribute('aria-pressed', String(item === button));
+                mount(button.dataset.format);
+            });
+        }
+        function connect() {
+            if (window.YT?.Player) return start();
+            const previous = window.onYouTubeIframeAPIReady;
+            window.onYouTubeIframeAPIReady = () => { start(); previous?.(); };
+            const api = document.createElement('script');
+            api.src = 'https://www.youtube.com/iframe_api';
+            document.head.append(api);
+        }
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver(entries => {
+                if (entries.some(entry => entry.isIntersecting)) {
+                    observer.disconnect();
+                    connect();
+                }
+            },{rootMargin:'600px'});
+            observer.observe(root);
+        } else connect();
     })();
     </script>
 
