@@ -2449,36 +2449,31 @@ body.dark-mode .professional-resume .resume-primary{color:#fff}
 #signal-trends{scroll-margin-top:100px;margin:28px 0;padding:clamp(16px,2.4vw,36px);background:linear-gradient(112deg,#06162e,#0b2c51);border-radius:20px;color:#f5fbff;text-align:left}
 #signal-trends *{box-sizing:border-box}
 #signal-trends [hidden]{display:none!important}
-#signal-trends .st-head,#st-player .st-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+#signal-trends .st-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 #signal-trends .st-label{display:flex;align-items:center;gap:9px;color:#b9daef;font-size:12px;letter-spacing:1.6px;font-weight:700}
 #signal-trends h2{color:white;font-size:clamp(28px,3vw,42px);line-height:1.15;letter-spacing:-1px;margin:7px 0 0}
 #signal-trends h2 span{color:#56e4ff}
 #signal-trends .st-switch{display:flex;background:#041329;border:1px solid #335478;border-radius:30px;padding:4px}
 #signal-trends button{font-size:14px;line-height:1.3;font-family:inherit;font-weight:700;cursor:pointer;border:none;background:none;border-radius:24px;padding:11px 20px;color:#deefff}
 #signal-trends button[aria-pressed=true]{background:#65e8ff;color:#031930}
-#signal-trends .st-list{display:grid;grid-template-columns:repeat(var(--count,4),minmax(0,1fr));gap:clamp(12px,1.5vw,24px);margin:22px 0}
-#signal-trends .st-card{display:block;color:white;text-decoration:none;font-size:clamp(15px,1.2vw,21px);line-height:1.32;font-weight:700}
-#signal-trends .st-art{position:relative;display:block;overflow:hidden;border-radius:13px;border:1px solid #345675;background:radial-gradient(ellipse at 60% 42%,#125993,#081e40 79%);margin-bottom:11px}
-#signal-trends .st-art svg{display:block;width:100%;height:auto}
-#signal-trends .st-art:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 65%,#020d20a6)}
-#signal-trends .st-art:after{content:"▶";position:absolute;bottom:9px;left:10px;background:white;color:#08294d;font-size:15px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;padding-left:2px}
-#signal-trends .st-time{position:absolute;bottom:10px;right:10px;background:#020c20da;color:white;border-radius:5px;font:700 13px/1.5 Arial;padding:2px 6px}
-#signal-trends .st-card:hover,#signal-trends .st-link:hover{color:#64eaff}
-#signal-trends .st-card:hover .st-art{border-color:#64eaff}
-#signal-trends .st-card:hover .st-art:after{background:#64eaff}
+#signal-trends .st-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,1.5vw,24px);margin:22px 0}
+#signal-trends .st-list[data-format="videos"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+#signal-trends figure{margin:0;min-width:0}
+#signal-trends .video-embed{display:block;width:100%;height:auto;aspect-ratio:16/9;border:0;border-radius:12px;background:#020b16}
+#signal-trends [data-format="shorts"] .video-embed{aspect-ratio:9/16;max-width:420px;margin:auto}
+#signal-trends figcaption{font-size:clamp(16px,1.2vw,21px);line-height:1.35;font-weight:700;color:white;margin:12px auto 0}
+#signal-trends [data-format="shorts"] figcaption{max-width:420px}
 #signal-trends :focus-visible{outline:3px solid #ffbc59;outline-offset:3px}
 #signal-trends .st-foot{border-top:1px solid #ffffff30;padding-top:16px;color:#c2d9ed;font-size:14px}
 #signal-trends .st-link{color:white;font-weight:700;font-size:15px;text-decoration:none}
-#st-player{position:fixed;inset:0;margin:auto;background:#06162e;color:white;border:1px solid #375673;border-radius:14px;width:min(94vw,960px,132vh);max-height:94dvh;padding:0;overflow:auto}
-#st-player[data-format="shorts"]{width:min(92vw,43vh,480px)}
-#st-player::backdrop{background:#010a18da}
-#st-player .st-bar{padding:10px 14px;flex-wrap:nowrap}
-#st-player .st-bar button{padding:4px 10px;font-size:23px}
-#st-player iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
-#st-player[data-format="shorts"] iframe{aspect-ratio:9/16}
-#st-player .st-link{display:block;padding:14px;color:#65e8ff}
-@media(max-width:850px){#signal-trends .st-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:540px){#signal-trends .st-list{gap:20px 10px}#signal-trends .st-art:after{width:24px;height:24px;font-size:11px;left:5px;bottom:5px}#signal-trends .st-time{font-size:11px;right:5px;bottom:5px}#signal-trends .st-foot{font-size:13px}}
+#signal-trends .st-link:hover{color:#64eaff}
+@media(max-width:1020px){
+  #signal-trends .st-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #signal-trends .st-list[data-format="videos"]{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  #signal-trends .st-list{grid-template-columns:1fr;gap:24px}
+}
 </style>
 </head>
 
@@ -2663,78 +2658,62 @@ body.dark-mode .professional-resume .resume-primary{color:#fff}
                 <button type="button" aria-pressed="false" data-format="videos">Videos</button>
             </div>
         </div>
-        <div class="st-list">
-            <a class="st-card" href="https://www.youtube.com/shorts/8Co0BPVZmHk" data-shorts="8Co0BPVZmHk" data-videos="yH7_ur04NZg">
-                <span class="st-art"><svg viewBox="0 0 360 184" aria-hidden="true" fill="none" stroke="#88eeff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path stroke="#bce9ff" opacity=".1" stroke-width="1" d="M0 0v184M0 0h360M28 0v184M0 28h360M56 0v184M0 56h360M84 0v184M0 84h360M112 0v184M0 112h360M140 0v184M0 140h360M168 0v184M0 168h360M196 0v184M0 196h360M224 0v184M0 224h360M252 0v184M0 252h360M280 0v184M0 280h360M308 0v184M0 308h360M336 0v184M0 336h360M364 0v184M0 364h360"/><rect x="36" y="34" width="56" height="116" rx="6" fill="#073060"/><path d="M44 44h40" stroke-dasharray="4 8"/><path d="M44 57h40" stroke-dasharray="4 8"/><path d="M44 70h40" stroke-dasharray="4 8"/><path d="M44 83h40" stroke-dasharray="4 8"/><path d="M44 96h40" stroke-dasharray="4 8"/><path d="M44 109h40" stroke-dasharray="4 8"/><path d="M44 122h40" stroke-dasharray="4 8"/><path d="M44 135h40" stroke-dasharray="4 8"/><path fill="#42e8ff" fill-opacity=".26" d="M94 93Q175 4 293 48Q194 99 94 93Z"/><path d="M94 93L293 48" stroke="#ffbe58"/><g transform="translate(292 48)" stroke="#ffbe58"><rect x="-12" y="-22" width="24" height="44" rx="4" fill="#061a34" stroke="inherit"/><path d="M-3 15h6"/></g><g stroke="white" opacity=".7"><path d="M122 59q19 20 12 50M154 45q24 23 16 66M192 30q31 32 19 77"/></g><path stroke-dasharray="3 7" d="M94 93l187 43"/></svg><span class="st-time">1:00</span></span>
-                <span class="st-name">How 5G Massive MIMO works</span>
-            </a>
-            <a class="st-card" href="https://www.youtube.com/shorts/X9OmLJPIHfQ" data-shorts="X9OmLJPIHfQ" data-videos="_zZC9iMGYvU">
-                <span class="st-art"><svg viewBox="0 0 360 184" aria-hidden="true" fill="none" stroke="#88eeff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path stroke="#bce9ff" opacity=".1" stroke-width="1" d="M0 0v184M0 0h360M28 0v184M0 28h360M56 0v184M0 56h360M84 0v184M0 84h360M112 0v184M0 112h360M140 0v184M0 140h360M168 0v184M0 168h360M196 0v184M0 196h360M224 0v184M0 224h360M252 0v184M0 252h360M280 0v184M0 280h360M308 0v184M0 308h360M336 0v184M0 336h360M364 0v184M0 364h360"/><rect x="21" y="61" width="91" height="62" rx="5" fill="#082343"/><path stroke-width="6" stroke-dasharray="7 7" d="M32 76h72M32 92h72M32 108h72"/><path d="M112 92H152"/><rect x="152" y="48" width="67" height="88" rx="5" fill="#084276"/><path stroke-width="4" d="M164 60v60M175 60v60M186 60v60M197 60v60M208 60v60"/><path stroke="#ffbd56" d="M219 92h48M246 85l7 7-7 7"/><path d="M127 85l7 7-7 7"/><rect x="267" y="28" width="33" height="128" rx="9" fill="#c6efff"/><path stroke="#ffbd56" d="M315 73q15 19 0 38M326 60q24 32 0 64"/></svg><span class="st-time">0:45</span></span>
-                <span class="st-name">From BBU to RRU to antenna</span>
-            </a>
-            <a class="st-card" href="https://www.youtube.com/shorts/4KKjje-7DS8" data-shorts="4KKjje-7DS8" data-videos="FNdQY4Cqhdw">
-                <span class="st-art"><svg viewBox="0 0 360 184" aria-hidden="true" fill="none" stroke="#88eeff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path stroke="#bce9ff" opacity=".1" stroke-width="1" d="M0 0v184M0 0h360M28 0v184M0 28h360M56 0v184M0 56h360M84 0v184M0 84h360M112 0v184M0 112h360M140 0v184M0 140h360M168 0v184M0 168h360M196 0v184M0 196h360M224 0v184M0 224h360M252 0v184M0 252h360M280 0v184M0 280h360M308 0v184M0 308h360M336 0v184M0 336h360M364 0v184M0 364h360"/><path stroke="#87c1ed" d="M0 166l79-23 42 13 126-22 113 31M144 183L175 46h10l32 137M151 152l50-28-38-25 27-21-19-22M208 152l-47-28 37-25-28-21 17-22M180 14v65M139 55h82M137 83h86"/><circle cx="180" cy="14" r="4" fill="#ffb448" stroke="none"/><g fill="#beeaff"><rect x="132" y="36" width="15" height="58" rx="3"/><rect x="213" y="36" width="15" height="58" rx="3"/></g><path stroke="#ffbd56" d="M111 45q-16 20 0 40M95 32q-26 33 0 66M249 45q16 20 0 40M265 32q26 33 0 66"/><circle cx="201" cy="113" r="15" fill="#135282"/></svg><span class="st-time">0:30</span></span>
-                <span class="st-name">Explore a virtual 5G site</span>
-            </a>
-            <a class="st-card" href="https://www.youtube.com/shorts/auzozqOfQsY" data-shorts="auzozqOfQsY" data-videos="">
-                <span class="st-art"><svg viewBox="0 0 360 184" aria-hidden="true" fill="none" stroke="#88eeff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path stroke="#bce9ff" opacity=".1" stroke-width="1" d="M0 0v184M0 0h360M28 0v184M0 28h360M56 0v184M0 56h360M84 0v184M0 84h360M112 0v184M0 112h360M140 0v184M0 140h360M168 0v184M0 168h360M196 0v184M0 196h360M224 0v184M0 224h360M252 0v184M0 252h360M280 0v184M0 280h360M308 0v184M0 308h360M336 0v184M0 336h360M364 0v184M0 364h360"/><rect x="36" y="34" width="56" height="116" rx="6" fill="#073060"/><path d="M44 44h40" stroke-dasharray="4 8"/><path d="M44 57h40" stroke-dasharray="4 8"/><path d="M44 70h40" stroke-dasharray="4 8"/><path d="M44 83h40" stroke-dasharray="4 8"/><path d="M44 96h40" stroke-dasharray="4 8"/><path d="M44 109h40" stroke-dasharray="4 8"/><path d="M44 122h40" stroke-dasharray="4 8"/><path d="M44 135h40" stroke-dasharray="4 8"/><g stroke="#65eaff"><path fill="#65eaff" fill-opacity=".2" d="M92 92Q186 32 276 36Q186 94 92 92Z"/><path d="M92 92L276 36"/><g transform="translate(280 36)"><rect x="-12" y="-22" width="24" height="44" rx="4" fill="#061a34" stroke="inherit"/><path d="M-3 15h6"/></g></g><g stroke="#ffbd56"><path fill="#ffbd56" fill-opacity=".2" d="M92 92Q186 61 276 92Q186 123 92 92Z"/><path d="M92 92L276 92"/><g transform="translate(280 92)"><rect x="-12" y="-22" width="24" height="44" rx="4" fill="#061a34" stroke="inherit"/><path d="M-3 15h6"/></g></g><g stroke="#d5a5ff"><path fill="#d5a5ff" fill-opacity=".2" d="M92 92Q186 90 276 148Q186 152 92 92Z"/><path d="M92 92L276 148"/><g transform="translate(280 148)"><rect x="-12" y="-22" width="24" height="44" rx="4" fill="#061a34" stroke="inherit"/><path d="M-3 15h6"/></g></g></svg><span class="st-time">0:24</span></span>
-                <span class="st-name">One 5G panel, three phones. How?</span>
-            </a>
+        <div class="st-list" data-format="shorts">
+            <figure>
+                <iframe class="video-embed" src="https://www.youtube-nocookie.com/embed/8Co0BPVZmHk?rel=0&amp;playsinline=1" title="How 5G Massive MIMO works" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <figcaption>How 5G Massive MIMO works</figcaption>
+            </figure>
+            <figure>
+                <iframe class="video-embed" src="https://www.youtube-nocookie.com/embed/X9OmLJPIHfQ?rel=0&amp;playsinline=1" title="From BBU to RRU to antenna" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <figcaption>From BBU to RRU to antenna</figcaption>
+            </figure>
+            <figure>
+                <iframe class="video-embed" src="https://www.youtube-nocookie.com/embed/4KKjje-7DS8?rel=0&amp;playsinline=1" title="Explore a virtual 5G site" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <figcaption>Explore a virtual 5G site</figcaption>
+            </figure>
+            <figure>
+                <iframe class="video-embed" src="https://www.youtube-nocookie.com/embed/auzozqOfQsY?rel=0&amp;playsinline=1" title="One 5G panel, three phones. How?" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <figcaption>One 5G panel, three phones. How?</figcaption>
+            </figure>
         </div>
+        <template>
+            <figure>
+                <iframe class="video-embed" src="https://www.youtube-nocookie.com/embed/yH7_ur04NZg?rel=0&amp;playsinline=1" title="How 5G Massive MIMO works" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <figcaption>How 5G Massive MIMO works</figcaption>
+            </figure>
+            <figure>
+                <iframe class="video-embed" src="https://www.youtube-nocookie.com/embed/_zZC9iMGYvU?rel=0&amp;playsinline=1" title="From BBU to RRU to antenna" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <figcaption>From BBU to RRU to antenna</figcaption>
+            </figure>
+            <figure>
+                <iframe class="video-embed" src="https://www.youtube-nocookie.com/embed/FNdQY4Cqhdw?rel=0&amp;playsinline=1" title="Explore a virtual 5G site" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                <figcaption>Explore a virtual 5G site</figcaption>
+            </figure>
+        </template>
         <div class="st-head st-foot">
             <span>Captions in English, French and Arabic</span>
             <a class="st-link" href="https://www.youtube.com/channel/UCuaEHC4x7HaAoEJyDpSVYxA" target="_blank" rel="noopener noreferrer">Visit our YouTube channel ↗</a>
         </div>
-        <dialog id="st-player" aria-labelledby="st-playing">
-            <div class="st-bar"><strong id="st-playing"></strong><button type="button" aria-label="Close video">×</button></div>
-            <div class="st-screen"></div>
-            <a class="st-link" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
-        </dialog>
     </section>
     <script>
     (() => {
         const root = document.getElementById('signal-trends');
         const picker = root.querySelector('.st-switch');
         const list = root.querySelector('.st-list');
-        const player = root.querySelector('dialog');
-        const screen = player.querySelector('.st-screen');
-        let format = 'shorts';
+        const formats = {
+            shorts: list.cloneNode(true),
+            videos: root.querySelector('template').content
+        };
         picker.hidden = false;
         picker.addEventListener('click', event => {
             const button = event.target.closest('button');
-            if (!button) return;
-            format = button.dataset.format;
+            if (!button || button.dataset.format === list.dataset.format) return;
+            const format = button.dataset.format;
+            // Remove inactive players so audio stops when switching formats.
+            list.replaceChildren(...formats[format].cloneNode(true).children);
+            list.dataset.format = format;
             for (const item of picker.children) item.setAttribute('aria-pressed', String(item === button));
-            let count = 0;
-            for (const card of list.children) {
-                const id = card.dataset[format];
-                card.hidden = !id;
-                if (!id) continue;
-                count++;
-                card.href = 'https://www.youtube.com/' + (format === 'shorts' ? 'shorts/' : 'watch?v=') + id;
-            }
-            list.style.setProperty('--count', count);
         });
-        if (typeof player.showModal !== 'function') return;
-        list.addEventListener('click', event => {
-            const card = event.target.closest('.st-card');
-            if (!card || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) return;
-            event.preventDefault();
-            const frame = document.createElement('iframe');
-            frame.title = card.querySelector('.st-name').textContent;
-            frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-            frame.allowFullscreen = true;
-            frame.referrerPolicy = 'strict-origin-when-cross-origin';
-            frame.src = 'https://www.youtube-nocookie.com/embed/' + card.dataset[format] + '?autoplay=1&rel=0&playsinline=1';
-            player.dataset.format = format;
-            player.querySelector('strong').textContent = frame.title;
-            player.querySelector('a').href = card.href;
-            screen.replaceChildren(frame);
-            player.showModal();
-        });
-        player.querySelector('button').addEventListener('click', () => player.close());
-        player.addEventListener('click', event => { if (event.target === player) player.close(); });
-        player.addEventListener('close', () => screen.replaceChildren());
     })();
     </script>
 
