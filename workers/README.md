@@ -23,3 +23,45 @@ This Worker checks Firestore every 15 minutes for certificates whose status is `
 **Billing:** Firebase remains on Spark. Cloudflare Workers and Resend have independent free-plan limits, which may change. Review both providers' limits and account settings.
 
 **Testing:** Deploy without a cron trigger first, test against a controlled learner with a verified email and a reviewed certificate, inspect Cloudflare logs and Resend logs, then enable the cron trigger. The Worker endpoint does not send mail on HTTP requests; only scheduled executions send mail.
+
+
+## Optional: Community post and comment alerts (Spark compatible)
+
+The existing certificate schedule remains unchanged. A second cron at
+`2,17,32,47 * * * *` handles Community alerts separately. Deploy this
+change only after verifying the existing certificate Worker and its secrets are
+configured. Community alerts are **disabled by default**.
+
+### Configure and verify
+
+- In Firestore Indexes → Single field, enable an **ascending collection group**
+  index on `comments.createdAt` (the `communityPosts.createdAt` collection
+  index is normally automatic). Wait until the index is ready.
+- Confirm the existing service account may read Community posts and nested
+  comments and may read/write the private `communityEmailCheckpoints` and
+  `communityEmailDeliveries` collections. Never weaken browser-facing
+  Firestore rules or expose the service account key.
+- Set `COMMUNITY_ALERT_TO` as a secret to the owner's approved destination.
+- Set `COMMUNITY_ALERT_ADMIN_UID` to the owner's Firebase Auth UID so their
+  own posts/comments do not trigger alerts.
+- Set `COMMUNITY_ALERT_START_AT` to the ISO-8601 UTC timestamp at which
+  notifications should begin. This prevents a historical notification flood.
+- Retain the existing encrypted `SERVICE_ACCOUNT_JSON`, `RESEND_API_KEY`,
+  and `RESEND_FROM` secrets. Ensure Resend permits sending to the intended
+  address and that the sender domain is verified.
+- Deploy both modules; enable the separate Community cron; set
+  `COMMUNITY_ALERT_ENABLED=true` only after reviewing the configuration.
+- Test with authorized non-admin Community activity. Confirm the test email
+  arrives, the delivery receipt is written, and a second run does not resend.
+
+The poll may take up to 15 minutes under normal volumes. Each invocation checks
+up to four posts and four comments/replies and persists a cursor for backlogs.
+It ignores owner-authored or deleted content, checks exact Community paths, and
+does not send post bodies, comment bodies, or images. Failed sends retry; an
+ambiguous attempt older than 23 hours is flagged for admin review rather than
+risking duplicate emails. Resend receipts and checkpoints are private. Tests:
+`node --test workers/community-alerts.test.mjs`.
+
+The Worker is not the same as a realtime Firestore creation trigger. Real-time
+Cloud Functions deployment requires the Blaze billing plan. Do not upgrade or
+deploy production credentials without the owner's authorization.
